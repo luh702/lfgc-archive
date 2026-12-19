@@ -18,7 +18,7 @@
   var TYPE_LABELS = {
     pptx: 'PPT', pdf: 'PDF', md: '대본 MD', docx: 'DOCX', hwp: 'HWP', hwpx: 'HWPX',
     xlsx: 'XLSX', png: 'PNG', jpg: 'JPG', jpeg: 'JPG', mp4: 'MP4', mov: 'MOV',
-    mp3: 'MP3', m4a: 'M4A', wav: 'WAV', zip: 'ZIP', etc: '기타'
+    mp3: 'MP3', m4a: 'M4A', wav: 'WAV', zip: 'ZIP', youtube: 'YouTube', etc: '기타'
   };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -189,9 +189,18 @@
   }
 
   // ---------------------------------------------------------------- data
+  function youtubeIdFromUrl(url) {
+    var m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(url || '');
+    return m ? m[1] : '';
+  }
   function normalizeItem(it) {
     it = it || {};
     var url = typeof it.url === 'string' ? it.url.trim() : '';
+    var ytId = youtubeIdFromUrl(url) || String(it.youtubeId || '').trim();
+    var isYt = it.linkType === 'youtube' || (!!ytId && it.linkType !== 'folder');
+    if (isYt && !url && ytId) url = 'https://www.youtube.com/watch?v=' + ytId;
+    if (isYt && !ytId && url) ytId = youtubeIdFromUrl(url);
+    if (isYt && !ytId) isYt = false;
     var months = Array.isArray(it.month) ? it.month : (it.month ? [it.month] : []);
     var seasons = Array.isArray(it.season) ? it.season : (it.season ? [it.season] : []);
     return {
@@ -210,8 +219,14 @@
       fileSize: Number(it.fileSize) || 0,
       modifiedAt: String(it.modifiedAt || ''),
       url: url,
-      linkType: url ? (it.linkType === 'folder' ? 'folder' : 'file') : 'none',
-      shareStatus: url ? 'shared' : 'pending'
+      linkType: isYt ? 'youtube' : (url ? (it.linkType === 'folder' ? 'folder' : 'file') : 'none'),
+      youtubeId: isYt ? ytId : '',
+      thumbnail: isYt ? String(it.thumbnail || ('https://i.ytimg.com/vi/' + ytId + '/hqdefault.jpg')) : '',
+      duration: isYt ? String(it.duration || '') : '',
+      format: isYt ? String(it.format || 'YouTube') : String(it.format || ''),
+      publishedAt: String(it.publishedAt || ''),
+      sourceChannel: String(it.sourceChannel || ''),
+      shareStatus: (url || isYt) ? 'shared' : 'pending'
     };
   }
   function normalizeData(raw, fallback) {
@@ -434,6 +449,28 @@
 
   function coverEl(it, cls) {
     var cat = categoryById(it.category) || { color: 'slate' };
+    // YouTube 영상 — 실제 유튜브 썸네일 + 절제된 재생 아이콘 · 재생시간 칩
+    if (it.linkType === 'youtube' && it.youtubeId) {
+      var yt = el('div', { class: (cls || 'card-cover') + ' yt-cover ' + (cat.color || 'slate') });
+      yt.append(el('img', {
+        class: 'yt-thumb', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
+        src: it.thumbnail || ('https://i.ytimg.com/vi/' + it.youtubeId + '/hqdefault.jpg')
+      }));
+      yt.append(el('span', { class: 'yt-play', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>' }));
+      if (it.duration) yt.append(el('span', { class: 'yt-duration', text: it.duration }));
+      var ytRight = el('div', { class: 'chips-right' });
+      (it.season || []).slice(0, 2).forEach(function (s) {
+        ytRight.append(el('span', { class: 'chip', text: seasonLabel(s) }));
+      });
+      (it.month || []).slice(0, 1).forEach(function (m) {
+        ytRight.append(el('span', { class: 'chip', text: m + '월' }));
+      });
+      yt.append(el('div', { class: 'cover-tags' },
+        el('span', { class: 'chip type', text: 'YouTube' }),
+        ytRight
+      ));
+      return yt;
+    }
     var cover = el('div', { class: (cls || 'card-cover') + ' ' + (cat.color || 'slate') });
     cover.append(el('div', { class: 'cover-art', html: coverArtFor(it) }));
     var yr = coverYear(it);
@@ -481,7 +518,17 @@
     card.append(body);
 
     var foot = el('div', { class: 'card-foot' });
-    if (it.url) {
+    if (it.linkType === 'youtube' && it.youtubeId) {
+      foot.append(el('a', {
+        class: 'card-link ready yt-link', href: it.url, target: '_blank', rel: 'noopener noreferrer',
+        'aria-label': it.title + ' 유튜브에서 영상 보기 (새 창)',
+        title: '유튜브에서 보기'
+      },
+        el('span', { class: 'yt-link-play', html: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>' }),
+        '영상 보기',
+        el('span', { html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+      ));
+    } else if (it.url) {
       var folderLink = it.linkType === 'folder';
       foot.append(el('a', {
         class: 'card-link ready', href: it.url, target: '_blank', rel: 'noopener noreferrer',
@@ -528,16 +575,40 @@
     var body = $('detailBody');
     body.textContent = '';
 
-    // cover
-    var dCover = coverEl(it, 'detail-cover');
-    body.append(dCover);
+    // cover · YouTube 영상은 임베드 플레이어
+    var isYoutube = it.linkType === 'youtube' && !!it.youtubeId;
+    if (isYoutube) {
+      var embedWrap = el('div', { class: 'yt-embed-wrap' });
+      embedWrap.append(el('div', { class: 'yt-embed' },
+        el('iframe', {
+          src: 'https://www.youtube-nocookie.com/embed/' + it.youtubeId + '?rel=0&modestbranding=1',
+          title: it.title + ' — 유튜브 영상',
+          loading: 'lazy',
+          allow: 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',
+          allowfullscreen: true,
+          referrerpolicy: 'strict-origin-when-cross-origin'
+        })
+      ));
+      embedWrap.append(el('div', { class: 'yt-embed-bar' },
+        el('a', { class: 'yt-open', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
+          '유튜브에서 열기',
+          el('span', { html: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+        )
+      ));
+      body.append(embedWrap);
+    } else {
+      var dCover = coverEl(it, 'detail-cover');
+      body.append(dCover);
+    }
 
     var content = el('div', { class: 'detail-content' });
     var isFolderLink = it.linkType === 'folder';
     content.append(el('div', { class: 'detail-badges' },
       el('span', { class: 'badge ' + (cat.color || 'neutral'), text: cat.name }),
       el('span', { class: 'badge neutral', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() }),
-      it.url ? el('span', { class: 'badge mint', text: isFolderLink ? '공유 폴더에서 보기' : '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' })
+      isYoutube
+        ? el('span', { class: 'badge mint', text: '홈페이지에서 바로 재생' })
+        : (it.url ? el('span', { class: 'badge mint', text: isFolderLink ? '공유 폴더에서 보기' : '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' }))
     ));
     content.append(el('h2', { class: 'detail-title', id: 'detailTitle', text: it.title }));
     if (it.description) content.append(el('p', { class: 'detail-desc', text: it.description }));
@@ -547,9 +618,13 @@
       if (!value) return;
       dl.append(el('div', { class: 'row' }, el('dt', { text: label }), el('dd', { text: value })));
     }
-    addRow('날짜', it.date ? formatDate(it.date) : '');
+    addRow(isYoutube ? '업로드' : '날짜', it.date ? formatDate(it.date) : '');
     addRow('월', (it.month || []).length ? it.month.map(function (m) { return m + '월'; }).join(', ') : '');
     addRow('절기', (it.season || []).length ? it.season.map(seasonLabel).join(', ') : '');
+    if (isYoutube) {
+      addRow('영상 길이', it.duration);
+      addRow('채널', it.sourceChannel ? ('유튜브 ' + it.sourceChannel) : '런던순복음교회 유튜브');
+    }
     addRow('파일 형식', TYPE_LABELS[it.type] || (it.type || '').toUpperCase());
     addRow('파일 크기', it.fileSize ? formatBytes(it.fileSize) : '');
     addRow('파일 이름', it.fileName || '');
@@ -564,7 +639,9 @@
     }
 
     var actions = el('div', { class: 'detail-actions' });
-    if (it.url) {
+    if (isYoutube) {
+      // 유튜브 영상은 임베드 아래 「유튜브에서 열기」 보조 링크로 안내한다
+    } else if (it.url) {
       actions.append(el('a', { class: 'btn btn-ink', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
         isFolderLink ? '공유 폴더 열기' : '자료 열기',
         el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
@@ -572,13 +649,15 @@
     } else {
       actions.append(el('button', { type: 'button', class: 'btn btn-hairline', disabled: true, style: 'opacity:.7;cursor:default', text: '공유 링크 연결 예정' }));
     }
-    content.append(actions);
+    if (actions.childNodes.length) content.append(actions);
 
-    content.append(el('p', { class: 'detail-note', text: it.url
-      ? (isFolderLink
-        ? '이 자료는 런던순복음교회 유아부 OneDrive 공유 폴더 「LFGC 유아부 예배자료」 안에 있습니다. 「공유 폴더 열기」를 누른 뒤 위의 «공유 폴더 안 경로»를 따라가면 바로 보거나 내려받을 수 있어요. 자료는 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
-        : '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.')
-      : '아직 OneDrive 공유 링크가 연결되지 않아 바로 내려받을 수 없어요. 공유 링크가 연결되면 이 화면에서 바로 열 수 있습니다. 원본은 런던순복음교회 유아부 OneDrive에 보관되어 있습니다.' }));
+    content.append(el('p', { class: 'detail-note', text: isYoutube
+      ? '이 영상은 런던순복음교회 유튜브 채널(@lfgcmmt)에 공개된 유아부 영상입니다. 교회학교 사역을 위해 자유롭게 보시고 나눌 수 있으며, 비영리 목적 외 재판매는 금합니다.'
+      : (it.url
+        ? (isFolderLink
+          ? '이 자료는 런던순복음교회 유아부 OneDrive 공유 폴더 「LFGC 유아부 예배자료」 안에 있습니다. 「공유 폴더 열기」를 누른 뒤 위의 «공유 폴더 안 경로»를 따라가면 바로 보거나 내려받을 수 있어요. 자료는 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
+          : '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.')
+        : '아직 OneDrive 공유 링크가 연결되지 않아 바로 내려받을 수 없어요. 공유 링크가 연결되면 이 화면에서 바로 열 수 있습니다. 원본은 런던순복음교회 유아부 OneDrive에 보관되어 있습니다.') }));
 
     if (adminUnlocked) {
       content.append(el('div', { class: 'detail-admin' },
@@ -606,7 +685,11 @@
     var m = $(id);
     if (!m || m.hidden) return;
     m.hidden = true;
-    if (id === 'detailModal') detailId = null;
+    if (id === 'detailModal') {
+      detailId = null;
+      var db = $('detailBody');
+      if (db) db.textContent = ''; // 임베드 플레이어가 남아 소리가 이어지지 않도록 비운다
+    }
     if (!$$('.modal-backdrop, .drawer-backdrop').some(function (x) { return !x.hidden; })) document.body.style.overflow = '';
     if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
   }
@@ -760,6 +843,12 @@
       modifiedAt: prev ? prev.modifiedAt : '',
       url: url,
       linkType: prev ? prev.linkType : (url ? 'file' : 'none'),
+      youtubeId: prev ? prev.youtubeId : '',
+      thumbnail: prev ? prev.thumbnail : '',
+      duration: prev ? prev.duration : '',
+      format: prev ? prev.format : '',
+      publishedAt: prev ? prev.publishedAt : '',
+      sourceChannel: prev ? prev.sourceChannel : '',
       shareStatus: url ? 'shared' : 'pending'
     });
     if (prev) {

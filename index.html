@@ -227,6 +227,7 @@
             <option value="png">PNG 이미지</option>
             <option value="jpg">JPG 이미지</option>
             <option value="mp4">MP4 영상</option>
+            <option value="youtube">YouTube 영상</option>
             <option value="zip">ZIP 압축</option>
             <option value="etc">기타</option>
           </select>
@@ -260,9 +261,9 @@
           <input type="text" id="edPath" placeholder="예: /1225_크리스마스가_뭐에요.pptx">
         </label>
         <label class="field span-2">
-          <span class="field-label">공유 링크 URL (OneDrive 공유 링크)</span>
-          <input type="url" id="edUrl" placeholder="https://1drv.ms/... — 비워 두면 '공유 링크 연결 예정'으로 표시">
-          <span class="field-hint" id="edUrlHint">링크를 붙여 넣으면 방문자가 바로 내려받을 수 있어요. 비워 두면 <strong>공유 링크 연결 예정</strong>으로 표시됩니다.</span>
+          <span class="field-label">공유 링크 URL (OneDrive 공유 링크 · YouTube 영상 주소)</span>
+          <input type="url" id="edUrl" placeholder="https://1drv.ms/... 또는 https://www.youtube.com/watch?v=... — 비워 두면 '공유 링크 연결 예정'으로 표시">
+          <span class="field-hint" id="edUrlHint">링크를 붙여 넣으면 방문자가 바로 내려받을 수 있어요. YouTube 영상 주소를 넣으면 카드에 썸네일이 보이고 상세 화면에서 바로 재생됩니다. 비워 두면 <strong>공유 링크 연결 예정</strong>으로 표시됩니다.</span>
         </label>
       </div>
       <p class="form-error" id="edError" role="alert" hidden></p>
