@@ -328,8 +328,17 @@
     var wrap = $('heroStats');
     wrap.textContent = '';
     var total = data.items.length;
-    var plan2027 = data.items.filter(function (i) { return (i.tags || []).indexOf('2027년') !== -1; }).length;
     var updated = (data.site && data.site.updatedAt) || '';
+    var fu = $('footerUpdated');
+    if (fu) fu.textContent = updated ? ('최근 갱신 ' + updated.replace(/-/g, '.')) : '';
+    // 수록 자료가 없을 때는 0개 수치 스트립·바로가기 버튼을 숨겨 깔끔한 빈 화면으로 둔다
+    wrap.hidden = total === 0;
+    var heroActions = document.querySelector('.hero-actions');
+    if (heroActions) heroActions.hidden = total === 0;
+    var searchJump = $('searchJumpBtn');
+    if (searchJump) searchJump.hidden = total === 0;
+    if (total === 0) return;
+    var plan2027 = data.items.filter(function (i) { return (i.tags || []).indexOf('2027년') !== -1; }).length;
     var items = [
       { label: '수록 자료', value: total, unit: '개' },
       { label: '카테고리', value: data.categories.length, unit: '개' },
@@ -342,8 +351,6 @@
         el('dd', {}, String(s.value), s.unit ? el('span', { class: 'unit', text: s.unit }) : null)
       ));
     });
-    var fu = $('footerUpdated');
-    if (fu) fu.textContent = updated ? ('최근 갱신 ' + updated.replace(/-/g, '.')) : '';
   }
 
   function getFiltered() {
@@ -373,6 +380,9 @@
     var grid = $('archiveGrid');
     var empty = $('emptyState');
     grid.textContent = '';
+    var total = data.items.length;
+    var toolbar = document.querySelector('.browse .toolbar');
+    if (toolbar) toolbar.hidden = total === 0;
     var list = getFiltered();
     var isFiltered = state.category !== 'all' || state.month !== 'all' || state.season !== 'all' || state.q.trim() !== '';
     var rc = $('resultCount');
@@ -389,6 +399,12 @@
       empty.hidden = false;
       var cat = categoryById(state.category);
       var hasQuery = state.month !== 'all' || state.season !== 'all' || state.q.trim() !== '';
+      if (total === 0) {
+        $('emptyTitle').textContent = '자료를 정리하고 있어요';
+        $('emptyDesc').textContent = 'LFGC 유아부 예배자료 · 음원 및 영상 폴더를 정리 중입니다. 곧 유아부 예배에 필요한 자료로 다시 채워집니다.';
+        $('emptyAddBtn').hidden = true;
+        return;
+      }
       $('emptyTitle').textContent = hasQuery ? '조건에 맞는 자료가 없어요' : '아직 등록된 자료가 없어요';
       $('emptyDesc').textContent = hasQuery
         ? '다른 카테고리·월·절기를 골라 보거나 검색어를 지워 보세요.'
@@ -950,6 +966,12 @@
       $('emptyDesc').textContent = 'data/archive-data.json 파일을 읽지 못했습니다. 잠시 후 새로고침해 주세요. (' + (e && e.message ? e.message : e) + ')';
       $('emptyAddBtn').hidden = true;
       $('resultCount').textContent = '';
+      var toolbar = document.querySelector('.browse .toolbar');
+      if (toolbar) toolbar.hidden = true;
+      var heroActions = document.querySelector('.hero-actions');
+      if (heroActions) heroActions.hidden = true;
+      $('heroStats').hidden = true;
+      $('searchJumpBtn').hidden = true;
       return;
     }
     try {
