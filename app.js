@@ -244,6 +244,10 @@
     }
   }
 
+  function cloneData(d) {
+    return normalizeData(JSON.parse(JSON.stringify(d)));
+  }
+
   async function loadData() {
     var res = await fetch(DATA_URL, { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -252,9 +256,9 @@
     var saved = readSaved();
     if (saved) {
       try { data = normalizeData(saved, originalData); }
-      catch (e) { data = originalData; }
+      catch (e) { data = cloneData(originalData); }
     } else {
-      data = originalData;
+      data = cloneData(originalData);
     }
   }
 
@@ -825,7 +829,7 @@
       okLabel: '되돌리기',
       onOk: function () {
         try { localStorage.removeItem(LS_DATA); } catch (e) { /* ignore */ }
-        data = normalizeData(JSON.parse(JSON.stringify(originalData)));
+        data = cloneData(originalData);
         renderAll();
         updateAdminUI();
         toast('data/archive-data.json 원본으로 되돌렸어요');
