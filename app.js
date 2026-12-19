@@ -17,7 +17,8 @@
 
   var TYPE_LABELS = {
     pptx: 'PPT', pdf: 'PDF', md: '대본 MD', docx: 'DOCX', hwp: 'HWP', hwpx: 'HWPX',
-    xlsx: 'XLSX', png: 'PNG', jpg: 'JPG', jpeg: 'JPG', mp4: 'MP4', zip: 'ZIP', etc: '기타'
+    xlsx: 'XLSX', png: 'PNG', jpg: 'JPG', jpeg: 'JPG', mp4: 'MP4', mov: 'MOV',
+    mp3: 'MP3', m4a: 'M4A', wav: 'WAV', zip: 'ZIP', etc: '기타'
   };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
@@ -205,9 +206,11 @@
       tags: Array.isArray(it.tags) ? it.tags.map(String) : [],
       description: String(it.description || ''),
       onedrivePath: String(it.onedrivePath || ''),
+      folderPath: String(it.folderPath || ''),
       fileSize: Number(it.fileSize) || 0,
       modifiedAt: String(it.modifiedAt || ''),
       url: url,
+      linkType: url ? (it.linkType === 'folder' ? 'folder' : 'file') : 'none',
       shareStatus: url ? 'shared' : 'pending'
     };
   }
@@ -479,11 +482,13 @@
 
     var foot = el('div', { class: 'card-foot' });
     if (it.url) {
+      var folderLink = it.linkType === 'folder';
       foot.append(el('a', {
         class: 'card-link ready', href: it.url, target: '_blank', rel: 'noopener noreferrer',
-        'aria-label': it.title + ' 자료 열기 (새 창)'
+        'aria-label': it.title + (folderLink ? ' 공유 폴더에서 보기 (새 창)' : ' 자료 열기 (새 창)'),
+        title: folderLink && it.folderPath ? ('공유 폴더 안 「' + it.folderPath + '」') : null
       },
-        '자료 열기',
+        folderLink ? '공유 폴더 열기' : '자료 열기',
         el('span', { html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
       ));
     } else {
@@ -528,10 +533,11 @@
     body.append(dCover);
 
     var content = el('div', { class: 'detail-content' });
+    var isFolderLink = it.linkType === 'folder';
     content.append(el('div', { class: 'detail-badges' },
       el('span', { class: 'badge ' + (cat.color || 'neutral'), text: cat.name }),
       el('span', { class: 'badge neutral', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() }),
-      it.url ? el('span', { class: 'badge mint', text: '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' })
+      it.url ? el('span', { class: 'badge mint', text: isFolderLink ? '공유 폴더에서 보기' : '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' })
     ));
     content.append(el('h2', { class: 'detail-title', id: 'detailTitle', text: it.title }));
     if (it.description) content.append(el('p', { class: 'detail-desc', text: it.description }));
@@ -547,6 +553,7 @@
     addRow('파일 형식', TYPE_LABELS[it.type] || (it.type || '').toUpperCase());
     addRow('파일 크기', it.fileSize ? formatBytes(it.fileSize) : '');
     addRow('파일 이름', it.fileName || '');
+    if (it.folderPath) addRow('공유 폴더 안 경로', it.folderPath);
     if (adminUnlocked) addRow('OneDrive 경로', it.onedrivePath || '');
     content.append(dl);
 
@@ -559,7 +566,7 @@
     var actions = el('div', { class: 'detail-actions' });
     if (it.url) {
       actions.append(el('a', { class: 'btn btn-ink', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
-        '자료 열기',
+        isFolderLink ? '공유 폴더 열기' : '자료 열기',
         el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
       ));
     } else {
@@ -568,7 +575,9 @@
     content.append(actions);
 
     content.append(el('p', { class: 'detail-note', text: it.url
-      ? '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.'
+      ? (isFolderLink
+        ? '이 자료는 런던순복음교회 유아부 OneDrive 공유 폴더 「LFGC 유아부 예배자료」 안에 있습니다. 「공유 폴더 열기」를 누른 뒤 위의 «공유 폴더 안 경로»를 따라가면 바로 보거나 내려받을 수 있어요. 자료는 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
+        : '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.')
       : '아직 OneDrive 공유 링크가 연결되지 않아 바로 내려받을 수 없어요. 공유 링크가 연결되면 이 화면에서 바로 열 수 있습니다. 원본은 런던순복음교회 유아부 OneDrive에 보관되어 있습니다.' }));
 
     if (adminUnlocked) {
@@ -746,9 +755,11 @@
       tags: $('edTags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean),
       description: $('edDesc').value.trim(),
       onedrivePath: $('edPath').value.trim(),
+      folderPath: prev ? prev.folderPath : '',
       fileSize: Number($('edSize').value) || 0,
       modifiedAt: prev ? prev.modifiedAt : '',
       url: url,
+      linkType: prev ? prev.linkType : (url ? 'file' : 'none'),
       shareStatus: url ? 'shared' : 'pending'
     });
     if (prev) {
