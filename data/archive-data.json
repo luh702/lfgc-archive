@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "site": {
+    "title": "런던순복음교회 유아부 아카이브",
+    "shortTitle": "LFGC 유아부 아카이브",
+    "description": "유럽의 작은 한인교회 교회학교(유아부 등)에 설교 PPT · 대본, 공과 · 만들기, 가정 학습지, 율동 영상, 연극 · 스킷, 연간계획표 · 운영 자료를 무료로 나누는 공개 자료실입니다.",
+    "updatedAt": "2026-12-19",
+    "source": "OneDrive 유아부 자료(read-only) 목록에서 생성"
+  },
+  "categories": [
+    {
+      "id": "sermon",
+      "name": "설교 PPT · 대본",
+      "short": "설교 PPT · 대본",
+      "color": "coral",
+      "desc": "주일 설교 PPT와 설교 대본, 미리보기"
+    },
+    {
+      "id": "craft",
+      "name": "공과 · 만들기",
+      "short": "공과 · 만들기",
+      "color": "mint",
+      "desc": "예배 후 공과 활동과 만들기 도안"
+    },
+    {
+      "id": "home",
+      "name": "가정 학습지 · 액티비티 북",
+      "short": "가정 학습지",
+      "color": "sky",
+      "desc": "가정예배와 가정 학습을 위한 활동지"
+    },
+    {
+      "id": "dance",
+      "name": "율동 영상",
+      "short": "율동 영상",
+      "color": "sun",
+      "desc": "유아부 찬양 율동 영상"
+    },
+    {
+      "id": "drama",
+      "name": "연극 · 스킷",
+      "short": "연극 · 스킷",
+      "color": "rose",
+      "desc": "성탄절 · 부활절 연극과 스킷 대본"
+    },
+    {
+      "id": "plan",
+      "name": "연간계획표 · 운영 자료",
+      "short": "연간계획표",
+      "color": "indigo",
+      "desc": "연간계획표와 운영에 필요한 정리 자료"
+    }
+  ],
+  "seasons": [
+    {
+      "id": "christmas",
+      "label": "성탄절"
+    },
+    {
+      "id": "easter",
+      "label": "부활절"
+    },
+    {
+      "id": "winter-camp",
+      "label": "겨울 성경학교"
+    },
+    {
+      "id": "spring-camp",
+      "label": "봄 성경학교"
+    },
+    {
+      "id": "summer-camp",
+      "label": "여름 성경학교"
+    },
+    {
+      "id": "autumn-camp",
+      "label": "가을 성경학교"
+    },
+    {
+      "id": "other",
+      "label": "기타 절기"
+    }
+  ],
+  "items": [
+    {
+      "id": "sermon-1213-script",
+      "title": "1213 주일 설교 대본",
+      "category": "sermon",
+      "type": "md",
+      "fileName": "1213_설교스크립트.md",
+      "date": "2026-12-13",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "대본",
+        "대강절"
+      ],
+      "description": "2026년 12월 13일 주일 설교 스크립트입니다.",
+      "onedrivePath": "/1213_설교스크립트.md",
+      "fileSize": 21102,
+      "modifiedAt": "2026-11-29T18:55:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1213-preview-pdf",
+      "title": "1213 주일 설교 미리보기 (PDF)",
+      "category": "sermon",
+      "type": "pdf",
+      "fileName": "1213_미리보기.pdf",
+      "date": "2026-12-13",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "미리보기"
+      ],
+      "description": "1213 설교 PPT를 PDF로 미리 볼 수 있는 파일입니다.",
+      "onedrivePath": "/1213_미리보기.pdf",
+      "fileSize": 51235572,
+      "modifiedAt": "2026-11-29T18:56:10Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1213-preview-png",
+      "title": "1213 주일 설교 미리보기 (이미지)",
+      "category": "sermon",
+      "type": "png",
+      "fileName": "1213_미리보기.png",
+      "date": "2026-12-13",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "미리보기"
+      ],
+      "description": "1213 설교 PPT 표지 미리보기 이미지입니다.",
+      "onedrivePath": "/1213_미리보기.png",
+      "fileSize": 2893299,
+      "modifiedAt": "2026-11-29T18:55:58Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1220-ppt",
+      "title": "1220 우리 마음엔 예수님 자리가 있나요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "1220_우리마음엔_예수님자리가_있나요.pptx",
+      "date": "2026-12-20",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "PPT",
+        "대강절"
+      ],
+      "description": "2026년 12월 20일 주일 설교 PPT입니다.",
+      "onedrivePath": "/1220_우리마음엔_예수님자리가_있나요.pptx",
+      "fileSize": 30585867,
+      "modifiedAt": "2026-11-29T18:57:24Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1225-ppt",
+      "title": "1225 크리스마스가 뭐에요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "1225_크리스마스가_뭐에요.pptx",
+      "date": "2026-12-25",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "PPT",
+        "성탄절"
+      ],
+      "description": "2026년 12월 25일 성탄절 설교 PPT입니다.",
+      "onedrivePath": "/1225_크리스마스가_뭐에요.pptx",
+      "fileSize": 27757614,
+      "modifiedAt": "2026-12-01T10:25:35Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1225-script",
+      "title": "1225 성탄절 설교 대본",
+      "category": "sermon",
+      "type": "md",
+      "fileName": "1225_설교스크립트.md",
+      "date": "2026-12-25",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "대본",
+        "성탄절"
+      ],
+      "description": "2026년 12월 25일 성탄절 설교 스크립트입니다.",
+      "onedrivePath": "/1225_설교스크립트.md",
+      "fileSize": 23607,
+      "modifiedAt": "2026-12-01T10:25:39Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1225-preview-pdf",
+      "title": "1225 성탄절 설교 미리보기 (PDF)",
+      "category": "sermon",
+      "type": "pdf",
+      "fileName": "1225_미리보기.pdf",
+      "date": "2026-12-25",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "미리보기"
+      ],
+      "description": "1225 성탄절 설교 PPT를 PDF로 미리 볼 수 있는 파일입니다.",
+      "onedrivePath": "/1225_미리보기.pdf",
+      "fileSize": 2765484,
+      "modifiedAt": "2026-12-01T10:25:46Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1225-preview-png",
+      "title": "1225 성탄절 설교 미리보기 (이미지)",
+      "category": "sermon",
+      "type": "png",
+      "fileName": "1225_미리보기.png",
+      "date": "2026-12-25",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "미리보기"
+      ],
+      "description": "1225 성탄절 설교 PPT 표지 미리보기 이미지입니다.",
+      "onedrivePath": "/1225_미리보기.png",
+      "fileSize": 4646159,
+      "modifiedAt": "2026-12-01T10:25:44Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1227-ppt",
+      "title": "1227 예수님과 함께 살아가요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "1227_예수님과_함께_살아가요.pptx",
+      "date": "2026-12-27",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "PPT",
+        "연말"
+      ],
+      "description": "2026년 12월 27일 주일 설교 PPT입니다.",
+      "onedrivePath": "/1227_예수님과_함께_살아가요.pptx",
+      "fileSize": 29684290,
+      "modifiedAt": "2026-11-29T18:58:17Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-1227-script",
+      "title": "1227 주일 설교 대본",
+      "category": "sermon",
+      "type": "md",
+      "fileName": "1227_설교스크립트.md",
+      "date": "2026-12-27",
+      "month": [
+        12
+      ],
+      "season": [
+        "christmas"
+      ],
+      "tags": [
+        "주일설교",
+        "대본",
+        "연말"
+      ],
+      "description": "2026년 12월 27일 주일 설교 스크립트입니다.",
+      "onedrivePath": "/1227_설교스크립트.md",
+      "fileSize": 18311,
+      "modifiedAt": "2026-11-29T18:58:22Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l10",
+      "title": "10과 하나님 나라, 점점 커져 가요 (사순절 2)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "10과 하나님 나라, 점점 커져 가요(사순절 2).pptx",
+      "date": "2023-03-05",
+      "month": [
+        3
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "10과",
+        "사순절 2"
+      ],
+      "description": "2023년 3월 5일 · 사순절 2 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/10과 하나님 나라, 점점 커져 가요(사순절 2).pptx",
+      "fileSize": 4062082,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l11",
+      "title": "11과 하나님 나라, 의로운 사람이 갈 수 있어요 (사순절 3)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "11과 하나님 나라, 의로운 사람이 갈 수 있어요(사순절 3).pptx",
+      "date": "2023-03-12",
+      "month": [
+        3
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "11과",
+        "사순절 3"
+      ],
+      "description": "2023년 3월 12일 · 사순절 3 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/11과 하나님 나라, 의로운 사람이 갈 수 있어요(사순절 3).pptx",
+      "fileSize": 2285783,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l12",
+      "title": "12과 하나님 나라, 예수님이 초대해 주세요 (사순절 4)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "12과 하나님 나라, 예수님이 초대해 주세요(사순절 4).pptx",
+      "date": "2023-03-19",
+      "month": [
+        3
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "12과",
+        "사순절 4"
+      ],
+      "description": "2023년 3월 19일 · 사순절 4 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/12과 하나님 나라, 예수님이 초대해 주세요(사순절 4).pptx",
+      "fileSize": 6299612,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l13",
+      "title": "13과 하나님 나라, 예수님이 인도해 주세요 (사순절 5)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "13과 하나님 나라, 예수님이 인도해 주세요(사순절 5).pptx",
+      "date": "2023-03-26",
+      "month": [
+        3
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "13과",
+        "사순절 5"
+      ],
+      "description": "2023년 3월 26일 · 사순절 5 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/13과 하나님 나라, 예수님이 인도해 주세요(사순절 5).pptx",
+      "fileSize": 2718704,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l14",
+      "title": "14과 예루살렘 성에 들어가신 예수님, 십자가에서 죽으셨어요 (종려주일)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "14과 예루살렘 성에 들어가신 예수님, 십자가에서 죽으셨어요(종려주일).pptx",
+      "date": "2023-04-02",
+      "month": [
+        4
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "14과",
+        "종려주일"
+      ],
+      "description": "2023년 4월 2일 · 종려주일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/14과 예루살렘 성에 들어가신 예수님, 십자가에서 죽으셨어요(종려주일).pptx",
+      "fileSize": 4941140,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l15",
+      "title": "15과 십자가에서 죽으신 예수님, 다시 살아나셨어요 (부활주일)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "15과 십자가에서 죽으신 예수님, 다시 살아나셨어요(부활주일).pptx",
+      "date": "2023-04-09",
+      "month": [
+        4
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "15과",
+        "부활주일"
+      ],
+      "description": "2023년 4월 9일 · 부활주일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/15과 십자가에서 죽으신 예수님, 다시 살아나셨어요(부활주일).pptx",
+      "fileSize": 6278751,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l16",
+      "title": "16과 다시 살아나신 예수님, 깨닫게 해 주셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "16과 다시 살아나신 예수님, 깨닫게 해 주셨어요.pptx",
+      "date": "2023-04-16",
+      "month": [
+        4
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "16과"
+      ],
+      "description": "2023년 4월 16일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/16과 다시 살아나신 예수님, 깨닫게 해 주셨어요.pptx",
+      "fileSize": 2553673,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l17",
+      "title": "17과 다시 살아나신 예수님, 다시 부르셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "17과 다시 살아나신 예수님, 다시 부르셨어요.pptx",
+      "date": "2023-04-23",
+      "month": [
+        4
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "17과"
+      ],
+      "description": "2023년 4월 23일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/17과 다시 살아나신 예수님, 다시 부르셨어요.pptx",
+      "fileSize": 4040047,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l18",
+      "title": "18과 다시 살아나신 예수님, 꼭 해야 할 일을 알려 주셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "18과 다시 살아나신 예수님, 꼭 해야 할 일을 알려 주셨어요.pptx",
+      "date": "2023-04-30",
+      "month": [
+        4
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "18과"
+      ],
+      "description": "2023년 4월 30일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/18과 다시 살아나신 예수님, 꼭 해야 할 일을 알려 주셨어요.pptx",
+      "fileSize": 5747669,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l19",
+      "title": "19과 하나님께서 부르셨어요 (어린이주일)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "19과 하나님께서 부르셨어요(어린이주일).pptx",
+      "date": "2023-05-07",
+      "month": [
+        5
+      ],
+      "season": [
+        "other"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "19과",
+        "어린이주일"
+      ],
+      "description": "2023년 5월 7일 · 어린이주일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/19과 하나님께서 부르셨어요(어린이주일).pptx",
+      "fileSize": 4104911,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l01",
+      "title": "1과 하나님! 위대하세요 (신년주일)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "1과 하나님! 위대하세요(신년주일).pptx",
+      "date": "2023-01-01",
+      "month": [
+        1
+      ],
+      "season": [
+        "other"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "1과",
+        "신년주일"
+      ],
+      "description": "2023년 1월 1일 · 신년주일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/1과 하나님! 위대하세요(신년주일).pptx",
+      "fileSize": 3280052,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l22",
+      "title": "22과 성령님을 보내 주셨어요 (성령강림주일)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "22과 성령님을 보내 주셨어요(성령강림주일).pptx",
+      "date": "2023-05-28",
+      "month": [
+        5
+      ],
+      "season": [
+        "other"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "22과",
+        "성령강림주일"
+      ],
+      "description": "2023년 5월 28일 · 성령강림주일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/22과 성령님을 보내 주셨어요(성령강림주일).pptx",
+      "fileSize": 3217577,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l23",
+      "title": "23과 학교를 세워 나라를 사랑했어요 (이승훈)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "23과 학교를 세워 나라를 사랑했어요(이승훈).pptx",
+      "date": "2023-06-04",
+      "month": [
+        6
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "23과",
+        "이승훈"
+      ],
+      "description": "2023년 6월 4일 · 이승훈 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/23과 학교를 세워 나라를 사랑했어요(이승훈).pptx",
+      "fileSize": 5151660,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l24",
+      "title": "24과 힘들고 어려운 이웃을 사랑했어요 (방애인)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "24과 힘들고 어려운 이웃을 사랑했어요(방애인).pptx",
+      "date": "2023-06-11",
+      "month": [
+        6
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "24과",
+        "방애인"
+      ],
+      "description": "2023년 6월 11일 · 방애인 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/24과 힘들고 어려운 이웃을 사랑했어요(방애인).pptx",
+      "fileSize": 3430609,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l25",
+      "title": "25과 우리나라의 첫 번째 교회예요 (소래교회)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "25과 우리나라의 첫 번째 교회예요(소래교회).pptx",
+      "date": "2023-06-18",
+      "month": [
+        6
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "25과",
+        "소래교회"
+      ],
+      "description": "2023년 6월 18일 · 소래교회 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/25과 우리나라의 첫 번째 교회예요(소래교회).pptx",
+      "fileSize": 5737980,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l26",
+      "title": "26과 우리나라를 사랑했어요 (산정현교회)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "26과 우리나라를 사랑했어요(산정현교회).pptx",
+      "date": "2023-06-25",
+      "month": [
+        6
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "26과",
+        "산정현교회"
+      ],
+      "description": "2023년 6월 25일 · 산정현교회 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/26과 우리나라를 사랑했어요(산정현교회).pptx",
+      "fileSize": 7410797,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l02",
+      "title": "2과 하나님! 나를 만드셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "2과 하나님! 나를 만드셨어요.pptx",
+      "date": "2023-01-08",
+      "month": [
+        1
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "2과"
+      ],
+      "description": "2023년 1월 8일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/2과 하나님! 나를 만드셨어요.pptx",
+      "fileSize": 8744113,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l03",
+      "title": "3과 하나님! 자비로우세요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "3과 하나님! 자비로우세요.pptx",
+      "date": "2023-01-15",
+      "month": [
+        1
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "3과"
+      ],
+      "description": "2023년 1월 15일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/3과 하나님! 자비로우세요.pptx",
+      "fileSize": 7232104,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l13-326",
+      "title": "13과 하나님 나라, 예수님이 인도해 주세요 (사순절 5)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "3월26일-13과 하나님 나라, 예수님이 인도해 주세요(사순절 5).pptx",
+      "date": "2023-03-26",
+      "month": [
+        3
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "13과",
+        "사순절 5"
+      ],
+      "description": "2023년 3월 26일 · 사순절 5 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/3월26일-13과 하나님 나라, 예수님이 인도해 주세요(사순절 5).pptx",
+      "fileSize": 2712729,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l04",
+      "title": "4과 하나님! 우리와 함께하세요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "4과 하나님! 우리와 함께하세요.pptx",
+      "date": "2023-01-22",
+      "month": [
+        1
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "4과"
+      ],
+      "description": "2023년 1월 22일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/4과 하나님! 우리와 함께하세요.pptx",
+      "fileSize": 5197398,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l05",
+      "title": "5과 하나님! 우리를 사랑하세요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "5과 하나님! 우리를 사랑하세요.pptx",
+      "date": "2023-01-29",
+      "month": [
+        1
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "5과"
+      ],
+      "description": "2023년 1월 29일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/5과 하나님! 우리를 사랑하세요.pptx",
+      "fileSize": 5981404,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l21-521",
+      "title": "21과 믿음의 가족이에요 (스데바나, 김성섬)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "5월21일21과 믿음의 가족이에요(스데바나, 김성섬).pptx",
+      "date": "2023-05-21",
+      "month": [
+        5
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "21과",
+        "스데바나, 김성섬"
+      ],
+      "description": "2023년 5월 21일 · 스데바나, 김성섬 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/5월21일21과 믿음의 가족이에요(스데바나, 김성섬).pptx",
+      "fileSize": 5567850,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l20-524",
+      "title": "20과 믿음을 이어받았어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "5월24일-20과 믿음을 이어받았어요.pptx",
+      "date": "2023-05-24",
+      "month": [
+        5
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "20과"
+      ],
+      "description": "2023년 5월 24일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/5월24일-20과 믿음을 이어받았어요.pptx",
+      "fileSize": 5431198,
+      "modifiedAt": "2026-03-12T10:15:57Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l06",
+      "title": "6과 예수님! 죄인도 구원해 주셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "6과 예수님! 죄인도 구원해 주셨어요.pptx",
+      "date": "2023-02-05",
+      "month": [
+        2
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "6과"
+      ],
+      "description": "2023년 2월 5일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/6과 예수님! 죄인도 구원해 주셨어요.pptx",
+      "fileSize": 4367659,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l07",
+      "title": "7과 예수님! 사람들을 먹여 주셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "7과 예수님! 사람들을 먹여 주셨어요.pptx",
+      "date": "2023-02-12",
+      "month": [
+        2
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "7과"
+      ],
+      "description": "2023년 2월 12일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/7과 예수님! 사람들을 먹여 주셨어요.pptx",
+      "fileSize": 3275602,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l08",
+      "title": "8과 예수님! 아픈 사람을 고쳐 주셨어요",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "8과 예수님! 아픈 사람을 고쳐 주셨어요.pptx",
+      "date": "2023-02-19",
+      "month": [
+        2
+      ],
+      "season": [],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "8과"
+      ],
+      "description": "2023년 2월 19일 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/8과 예수님! 아픈 사람을 고쳐 주셨어요.pptx",
+      "fileSize": 3493652,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "sermon-2023-l09",
+      "title": "9과 예수님! 나사로를 살려 주셨어요 (사순절 1)",
+      "category": "sermon",
+      "type": "pptx",
+      "fileName": "9과 예수님! 나사로를 살려 주셨어요(사순절 1).pptx",
+      "date": "2023-02-26",
+      "month": [
+        2
+      ],
+      "season": [
+        "easter"
+      ],
+      "tags": [
+        "2023년 1-2학기",
+        "설교 PPT",
+        "9과",
+        "사순절 1"
+      ],
+      "description": "2023년 2월 26일 · 사순절 1 설교 PPT입니다.",
+      "onedrivePath": "/2023 1-2학기 설교 PPT/9과 예수님! 나사로를 살려 주셨어요(사순절 1).pptx",
+      "fileSize": 4427117,
+      "modifiedAt": "2026-03-12T10:15:56Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-2027-pdf",
+      "title": "2027년 유아부 연간계획표 (PDF)",
+      "category": "plan",
+      "type": "pdf",
+      "fileName": "2027년 유아부 연간계획표.pdf",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "2027년",
+        "연간계획표",
+        "PDF"
+      ],
+      "description": "2027년 유아부 연간계획표 최종본(v4) PDF입니다.",
+      "onedrivePath": "/2027년 유아부 연간계획표.pdf",
+      "fileSize": 145686,
+      "modifiedAt": "2026-12-16T11:32:12Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-2027-v4-docx",
+      "title": "2027년 유아부 연간계획표 v4 (DOCX)",
+      "category": "plan",
+      "type": "docx",
+      "fileName": "2027년_유아부_연간계획표_v4.docx",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "2027년",
+        "연간계획표",
+        "편집용",
+        "DOCX"
+      ],
+      "description": "2027년 유아부 연간계획표 최종본(v4) 편집용 DOCX 파일입니다.",
+      "onedrivePath": "/2027년_유아부_연간계획표_v4.docx",
+      "fileSize": 49621,
+      "modifiedAt": "2026-12-16T11:32:14Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-2027-v4-hwp",
+      "title": "2027년 유아부 연간계획표 v4 (HWP)",
+      "category": "plan",
+      "type": "hwp",
+      "fileName": "2027년_유아부_연간계획표_v4.hwp",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "2027년",
+        "연간계획표",
+        "편집용",
+        "HWP"
+      ],
+      "description": "2027년 유아부 연간계획표 최종본(v4) 편집용 HWP 파일입니다.",
+      "onedrivePath": "/2027년_유아부_연간계획표_v4.hwp",
+      "fileSize": 17408,
+      "modifiedAt": "2026-12-16T11:32:16Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-2027-v4-hwpx",
+      "title": "2027년 유아부 연간계획표 v4 (HWPX)",
+      "category": "plan",
+      "type": "hwpx",
+      "fileName": "2027년_유아부_연간계획표_v4.hwpx",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "2027년",
+        "연간계획표",
+        "편집용",
+        "HWPX"
+      ],
+      "description": "2027년 유아부 연간계획표 최종본(v4) 편집용 HWPX 파일입니다.",
+      "onedrivePath": "/2027년_유아부_연간계획표_v4.hwpx",
+      "fileSize": 19508,
+      "modifiedAt": "2026-12-16T11:32:15Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-2027-v4-xlsx",
+      "title": "2027년 유아부 연간계획표 v4 (XLSX)",
+      "category": "plan",
+      "type": "xlsx",
+      "fileName": "2027년_유아부_연간계획표_v4.xlsx",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "2027년",
+        "연간계획표",
+        "편집용",
+        "XLSX"
+      ],
+      "description": "2027년 유아부 연간계획표 최종본(v4) 편집용 XLSX 파일입니다.",
+      "onedrivePath": "/2027년_유아부_연간계획표_v4.xlsx",
+      "fileSize": 18059,
+      "modifiedAt": "2026-12-16T11:32:17Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-guyeok-chart-pdf",
+      "title": "구약성경 시대별 한눈에 정리표 (PDF)",
+      "category": "plan",
+      "type": "pdf",
+      "fileName": "구약성경_시대별_한눈에_정리표.pdf",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "구약",
+        "성경공부",
+        "정리표",
+        "PDF"
+      ],
+      "description": "구약성경을 시대별로 한눈에 볼 수 있도록 정리한 표입니다.",
+      "onedrivePath": "/구약성경_시대별_한눈에_정리표.pdf",
+      "fileSize": 26088226,
+      "modifiedAt": "2026-12-10T09:40:05Z",
+      "url": "",
+      "shareStatus": "pending"
+    },
+    {
+      "id": "plan-guyeok-chart-png",
+      "title": "구약성경 시대별 한눈에 정리표 (이미지)",
+      "category": "plan",
+      "type": "png",
+      "fileName": "구약성경_시대별_한눈에_정리표.png",
+      "date": "",
+      "month": [],
+      "season": [],
+      "tags": [
+        "구약",
+        "성경공부",
+        "정리표",
+        "PNG"
+      ],
+      "description": "구약성경 시대별 정리표 이미지 파일입니다.",
+      "onedrivePath": "/구약성경_시대별_한눈에_정리표.png",
+      "fileSize": 3792768,
+      "modifiedAt": "2026-12-10T09:40:07Z",
+      "url": "",
+      "shareStatus": "pending"
+    }
+  ]
+}
