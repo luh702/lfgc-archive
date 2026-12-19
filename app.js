@@ -1,7 +1,7 @@
 /* =========================================================
    런던순복음교회 유아부 아카이브 — app.js
-   - data/archive-data.json 을 읽어 카탈로그 렌더링
-   - 카테고리 · 월별 · 절기별 필터 · 키워드 검색
+   - data/archive-data.json 을 읽어 에디토리얼 아카이브 카드 렌더링
+   - 카테고리 · 월별 · 절기별 필터 · 키워드 검색 · 상세 드로어
    - 관리자(비밀번호, SHA-256 해시 검증) : 추가 · 수정 · 삭제 · 링크 연결
      → 브라우저 localStorage 저장 + data/archive-data.json 내보내기/가져오기
    ========================================================= */
@@ -21,16 +21,33 @@
   };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
-  var CAT_ICONS = {
-    all: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z" fill="currentColor"/></svg>',
-    sermon: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 4h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-7v2h3a1 1 0 1 1 0 2H7a1 1 0 1 1 0-2h3v-2H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm5 4a1 1 0 0 0-.7 1.7l1.3 1.3-1.3 1.3A1 1 0 0 0 8.7 14l2-2a1 1 0 0 0 0-1.4l-2-2A1 1 0 0 0 8 8Zm5 5a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2h-4Z" fill="currentColor"/></svg>',
-    craft: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3a3 3 0 0 1 2.8 4.06L12 10.2l3.2-3.14A3 3 0 1 1 19 9a3 3 0 0 1-3 .98L12.8 13.1l2 2a1 1 0 0 1-1.4 1.4l-2-2-5.3 5.3a1 1 0 0 1-1.4-1.4L9.2 13.1l-2-2a1 1 0 0 1 1.4-1.4l1.6 1.6L11.2 10 9.2 7.06A3 3 0 0 1 6 3Zm0 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Zm12 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z" fill="currentColor"/></svg>',
-    home: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3.2 3 10.5a1 1 0 0 0 .6 1.8H5v7a1 1 0 0 0 1 1h4v-5h4v5h4a1 1 0 0 0 1-1v-7h1.4a1 1 0 0 0 .6-1.8L12 3.2Z" fill="currentColor"/></svg>',
-    dance: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4Zm10 1a1 1 0 0 1 1 1v9a1 1 0 0 1-.8 1l-3.2.8V18a3 3 0 1 1-2-2.83V8.9l-4 .9V19a3 3 0 1 1-2-2.83V8a1 1 0 0 1 .76-.97l9-2A1 1 0 0 1 19 4Z" fill="currentColor"/></svg>',
-    drama: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.5 14.7 8l6.1.9-4.4 4.3 1 6-5.4-2.8-5.4 2.8 1-6L3.2 8.9 9.3 8 12 2.5Z" fill="currentColor"/></svg>',
-    plan: '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 2a1 1 0 0 1 1 1v1h6V3a1 1 0 1 1 2 0v1h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h1V3a1 1 0 0 1 1-1ZM6 9v9h12V9H6Zm2 2h3v3H8v-3Zm5 0h3v3h-3v-3Z" fill="currentColor"/></svg>'
+  // 카테고리별 커버 라인 일러스트 (정적 내부 상수)
+  var COVER_STROKE = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+  var COVER_ART = {
+    sermon: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="24" y="16" width="112" height="70" rx="8"/><path d="M80 86v12M60 106l20-8 20 8"/><path d="M66 40l26 13-26 13V40Z"/><path d="M42 28h10M42 36h5" opacity=".45"/><path d="M112 30h10M112 38h5" opacity=".45"/></svg>',
+    craft: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="58" y="14" width="68" height="82" rx="8"/><path d="M58 34h28M58 44h18" opacity=".45"/><path d="M40 30l42 42M40 72l42-42"/><circle cx="32" cy="88" r="8"/><circle cx="32" cy="18" r="8"/></svg>',
+    home: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M30 58 80 18l50 40"/><path d="M44 50v44a4 4 0 0 0 4 4h64a4 4 0 0 0 4-4V50"/><path d="M80 78c-8-5-12-10-8-15 3-4 8-2 8 2 0-4 5-6 8-2 4 5 0 10-8 15Z"/></svg>',
+    dance: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M68 86V32l44-10v50"/><circle cx="56" cy="90" r="11"/><circle cx="100" cy="78" r="11"/><path d="M68 46l44-10" opacity=".5"/><path d="M22 100c8-6 16-6 24 0s16 6 24 0" opacity=".4"/></svg>',
+    drama: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M74 18l12 24 26 4-19 18 5 26-24-13-24 13 5-26-19-18 26-4 12-24Z"/><path d="M124 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" opacity=".5"/><path d="M130 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" opacity=".4"/></svg>',
+    plan: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="28" y="22" width="104" height="82" rx="10"/><path d="M28 44h104M52 14v16M108 14v16"/><path d="M48 62h8M68 62h8M88 62h8M108 62h8M48 80h8M68 80h8M88 80h8" opacity=".55"/></svg>'
   };
-  var CAT_COLORS = { coral: '#FF7A59', mint: '#22C59B', sky: '#3E9BFF', sun: '#FFB020', rose: '#FF6B8A', indigo: '#6C7CF5' };
+
+  // 파일 형식별 커버 라인 일러스트 (카테고리 그림보다 먼저 적용)
+  var COVER_ART_BY_TYPE = {
+    md: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="36" y="14" width="88" height="96" rx="9"/><path d="M54 36h52M54 50h52M54 64h40M54 78h46M54 92h26" opacity=".75"/><path d="M110 14v18h14" opacity=".5"/></svg>',
+    pdf: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="30" y="24" width="66" height="82" rx="8" opacity=".45"/><rect x="46" y="16" width="66" height="82" rx="8"/><path d="M62 42h34M62 56h34M62 70h22" opacity=".6"/><path d="M112 58l16 28h-32l16-28Z" opacity=".55"/></svg>',
+    png: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="28" y="20" width="104" height="82" rx="10"/><circle cx="56" cy="46" r="9"/><path d="M32 96l30-30 22 22 18-16 26 24" opacity=".8"/></svg>',
+    jpg: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="28" y="20" width="104" height="82" rx="10"/><circle cx="56" cy="46" r="9"/><path d="M32 96l30-30 22 22 18-16 26 24" opacity=".8"/></svg>',
+    xlsx: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="30" y="18" width="100" height="86" rx="9"/><path d="M30 42h100M30 64h100M30 84h100M64 42v62M98 42v62" opacity=".65"/></svg>',
+    docx: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="38" y="14" width="84" height="96" rx="9"/><path d="M56 40h48M56 54h48M56 68h48M56 82h30" opacity=".7"/></svg>',
+    hwp: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="38" y="14" width="84" height="96" rx="9"/><path d="M56 40h48M56 54h48M56 68h48M56 82h30" opacity=".7"/></svg>',
+    hwpx: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="38" y="14" width="84" height="96" rx="9"/><path d="M56 40h48M56 54h48M56 68h48M56 82h30" opacity=".7"/></svg>',
+    mp4: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="26" y="22" width="108" height="78" rx="10"/><path d="M68 42l28 19-28 19V42Z"/><path d="M26 40h12M26 54h12M26 68h12M122 40h12M122 54h12M122 68h12" opacity=".45"/></svg>',
+    zip: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="34" y="32" width="92" height="72" rx="9"/><path d="M58 32V22h44v10M80 44v10M80 62v10M80 80h.01"/></svg>'
+  };
+  function coverArtFor(it) {
+    return COVER_ART_BY_TYPE[it.type] || COVER_ART[it.category] || COVER_ART.plan;
+  }
 
   var originalData = null;   // data/archive-data.json 원본
   var data = null;           // 현재 화면에 쓰는 자료
@@ -39,6 +56,7 @@
   var lastFocus = null;
   var state = { category: 'all', month: 'all', season: 'all', q: '' };
   var confirmAction = null;
+  var detailId = null;
 
   // ---------------------------------------------------------------- utils
   function $(id) { return document.getElementById(id); }
@@ -96,6 +114,11 @@
     for (var i = 0; i < data.seasons.length; i++) if (data.seasons[i].id === id) return data.seasons[i].label;
     return id;
   }
+  function coverYear(it) {
+    if (it.date && /^\d{4}/.test(it.date)) return it.date.slice(0, 4);
+    var m = String(it.title || '').match(/20\d{2}/);
+    return m ? m[0] : '';
+  }
 
   var toastTimer = null;
   function toast(msg) {
@@ -103,7 +126,7 @@
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 3000);
   }
 
   // ---------------------------------------------------------------- SHA-256 (외부 라이브러리 없이)
@@ -248,77 +271,79 @@
     var wrap = $('categoryTabs');
     wrap.textContent = '';
     var total = data.items.length;
-    var allTab = el('button', {
+    wrap.append(el('button', {
       type: 'button', class: 'cat-tab' + (state.category === 'all' ? ' is-active' : ''),
       role: 'tab', 'aria-selected': state.category === 'all' ? 'true' : 'false',
       onclick: function () { state.category = 'all'; renderCategories(); renderCards(); }
     },
-      el('span', { class: 'cat-ico', html: CAT_ICONS.all, style: 'color:#FF7A59' }),
-      el('span', { text: '전체 자료' }),
+      el('span', { class: 'cat-dot', style: 'background:#17191E' }),
+      el('span', { text: '전체' }),
       el('span', { class: 'cat-count', text: total })
-    );
-    wrap.append(allTab);
+    ));
     data.categories.forEach(function (c) {
       var count = data.items.filter(function (i) { return i.category === c.id; }).length;
-      var color = CAT_COLORS[c.color] || '#8A91B4';
-      var tab = el('button', {
+      var color = CAT_DOT[c.color] || '#8A8F99';
+      wrap.append(el('button', {
         type: 'button', class: 'cat-tab' + (state.category === c.id ? ' is-active' : ''),
         role: 'tab', 'aria-selected': state.category === c.id ? 'true' : 'false',
         title: c.desc || c.name,
         onclick: function () { state.category = c.id; renderCategories(); renderCards(); }
       },
-        el('span', { class: 'cat-ico', html: CAT_ICONS[c.id] || CAT_ICONS.all, style: 'color:' + color }),
+        el('span', { class: 'cat-dot', style: 'background:' + color }),
         el('span', { text: c.short || c.name }),
         el('span', { class: 'cat-count', text: count })
-      );
-      wrap.append(tab);
+      ));
     });
   }
+  var CAT_DOT = { coral: '#C25A42', mint: '#4F7D6B', sky: '#4A6FA5', sun: '#A97C3F', rose: '#A85568', indigo: '#3F4B8C', slate: '#56607C' };
 
   function renderFilters() {
     // 월별
     var sel = $('monthSelect');
-    var prev = state.month;
+    var prevMonth = state.month;
     sel.textContent = '';
     sel.append(el('option', { value: 'all', text: '전체 월' }));
     var monthCounts = {};
     data.items.forEach(function (it) { (it.month || []).forEach(function (m) { monthCounts[m] = (monthCounts[m] || 0) + 1; }); });
     for (var m = 1; m <= 12; m++) {
-      sel.append(el('option', { value: String(m), text: m + '월' + (monthCounts[m] ? ' (' + monthCounts[m] + ')' : '') }));
+      sel.append(el('option', { value: String(m), text: m + '월' + (monthCounts[m] ? ' · ' + monthCounts[m] : '') }));
     }
-    sel.value = prev;
+    sel.value = prevMonth;
+    if (sel.value !== prevMonth) { state.month = 'all'; sel.value = 'all'; }
 
     // 절기별
-    var chips = $('seasonChips');
-    chips.textContent = '';
-    var options = [{ id: 'all', label: '전체 절기' }].concat(data.seasons || []);
-    options.forEach(function (s) {
-      var btn = el('button', {
-        type: 'button', class: 'season-chip' + (state.season === s.id ? ' is-active' : ''),
-        'aria-pressed': state.season === s.id ? 'true' : 'false',
-        text: s.label,
-        onclick: function () { state.season = s.id; renderFilters(); renderCards(); }
-      });
-      chips.append(btn);
+    var ssel = $('seasonSelect');
+    var prevSeason = state.season;
+    ssel.textContent = '';
+    ssel.append(el('option', { value: 'all', text: '전체 절기' }));
+    (data.seasons || []).forEach(function (s) {
+      var c = data.items.filter(function (i) { return (i.season || []).indexOf(s.id) !== -1; }).length;
+      ssel.append(el('option', { value: s.id, text: s.label + (c ? ' · ' + c : '') }));
     });
+    ssel.value = prevSeason;
+    if (ssel.value !== prevSeason) { state.season = 'all'; ssel.value = 'all'; }
   }
 
   function renderStats() {
     var wrap = $('heroStats');
     wrap.textContent = '';
     var total = data.items.length;
-    var ready = data.items.filter(function (i) { return !!i.url; }).length;
-    var pending = total - ready;
-    var catCount = data.categories.length;
+    var plan2027 = data.items.filter(function (i) { return (i.tags || []).indexOf('2027년') !== -1; }).length;
     var updated = (data.site && data.site.updatedAt) || '';
-    wrap.append(
-      el('span', { class: 'stat-pill coral' }, el('b', { text: total }), '개 자료'),
-      el('span', { class: 'stat-pill mint' }, el('b', { text: ready }), '개 바로 받기'),
-      el('span', { class: 'stat-pill indigo' }, el('b', { text: pending }), '개 공유 링크 연결 예정'),
-      el('span', { class: 'stat-pill' }, el('b', { text: catCount }), '개 카테고리')
-    );
+    var items = [
+      { label: '수록 자료', value: total, unit: '개' },
+      { label: '카테고리', value: data.categories.length, unit: '개' },
+      { label: '2027 연간계획표', value: plan2027, unit: '종' },
+      { label: '최근 갱신', value: updated ? updated.replace(/-/g, '.') : '—', unit: '' }
+    ];
+    items.forEach(function (s) {
+      wrap.append(el('div', { class: 'stat' },
+        el('dt', { text: s.label }),
+        el('dd', {}, String(s.value), s.unit ? el('span', { class: 'unit', text: s.unit }) : null)
+      ));
+    });
     var fu = $('footerUpdated');
-    if (fu) fu.textContent = updated ? ('최근 갱신 ' + updated) : '';
+    if (fu) fu.textContent = updated ? ('최근 갱신 ' + updated.replace(/-/g, '.')) : '';
   }
 
   function getFiltered() {
@@ -350,11 +375,12 @@
     grid.textContent = '';
     var list = getFiltered();
     var isFiltered = state.category !== 'all' || state.month !== 'all' || state.season !== 'all' || state.q.trim() !== '';
-    $('resultCount').textContent = '';
+    var rc = $('resultCount');
+    rc.textContent = '';
     if (isFiltered) {
-      $('resultCount').append('전체 ', el('b', { text: data.items.length }), '개 중 ', el('b', { text: list.length }), '개 자료');
+      rc.append('전체 ', el('b', { text: data.items.length }), '개 중 ', el('b', { text: list.length }), '개 자료');
     } else {
-      $('resultCount').append('전체 ', el('b', { text: list.length }), '개 자료');
+      rc.append(el('b', { text: list.length }), '개 자료');
     }
     $('resetFilters').hidden = !isFiltered;
 
@@ -374,64 +400,87 @@
     empty.hidden = true;
 
     var frag = document.createDocumentFragment();
-    list.forEach(function (it) { frag.append(createCard(it)); });
+    list.forEach(function (it, idx) {
+      var card = createCard(it);
+      if (idx < 12) card.style.animationDelay = (idx * 28) + 'ms';
+      else card.style.animationDelay = '0ms';
+      frag.append(card);
+    });
     grid.append(frag);
   }
 
+  function coverEl(it, cls) {
+    var cat = categoryById(it.category) || { color: 'slate' };
+    var cover = el('div', { class: (cls || 'card-cover') + ' ' + (cat.color || 'slate') });
+    cover.append(el('div', { class: 'cover-art', html: coverArtFor(it) }));
+    var yr = coverYear(it);
+    if (yr) cover.append(el('span', { class: 'cover-year', text: yr }));
+    var chipsRight = el('div', { class: 'chips-right' });
+    (it.season || []).slice(0, 2).forEach(function (s) {
+      chipsRight.append(el('span', { class: 'chip', text: seasonLabel(s) }));
+    });
+    (it.month || []).slice(0, 1).forEach(function (m) {
+      chipsRight.append(el('span', { class: 'chip', text: m + '월' }));
+    });
+    cover.append(el('div', { class: 'cover-tags' },
+      el('span', { class: 'chip type', text: TYPE_LABELS[it.type] || (it.type || 'FILE').toUpperCase() }),
+      chipsRight
+    ));
+    return cover;
+  }
+
   function createCard(it) {
-    var cat = categoryById(it.category) || { name: it.category, color: 'indigo' };
+    var cat = categoryById(it.category) || { name: it.category, color: 'slate' };
     var card = el('article', { class: 'card', dataset: { id: it.id } });
+    card.addEventListener('click', function (ev) {
+      if (ev.target.closest('a,button')) return;
+      openDetail(it.id);
+    });
 
-    // 상단 배지
-    var top = el('div', { class: 'card-top' },
-      el('span', { class: 'badge ' + (cat.color || 'indigo'), text: cat.name }),
-      el('span', { class: 'badge type', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() })
-    );
-    card.append(top);
+    // cover graphic preview
+    card.append(coverEl(it, 'card-cover'));
 
-    // 제목 · 설명
-    card.append(el('h3', { class: 'card-title', text: it.title }));
-    if (it.description) card.append(el('p', { class: 'card-desc', text: it.description }));
+    var body = el('div', { class: 'card-body' });
+    body.append(el('h3', { class: 'card-title', text: it.title }));
+    if (it.description) body.append(el('p', { class: 'card-desc', text: it.description }));
 
-    // 태그 (월 · 절기 · 태그)
-    var tags = el('div', { class: 'card-tags' });
-    (it.month || []).forEach(function (m) { tags.append(el('span', { class: 'tag', text: m + '월' })); });
-    (it.season || []).forEach(function (s) { tags.append(el('span', { class: 'tag', text: '절기 · ' + seasonLabel(s) })); });
-    (it.tags || []).slice(0, 5).forEach(function (t) { tags.append(el('span', { class: 'tag', text: '#' + t })); });
-    if (tags.childNodes.length) card.append(tags);
-
-    // 메타
     var meta = el('div', { class: 'card-meta' });
-    if (it.date) meta.append(el('span', {}, '📅', formatDate(it.date)));
-    if (it.fileSize) meta.append(el('span', {}, '💾', formatBytes(it.fileSize)));
-    if (it.fileName) meta.append(el('span', { class: 'card-path', title: it.fileName }, it.fileName));
-    card.append(meta);
+    if (it.date) meta.append(el('span', { text: formatDate(it.date) }));
+    if (it.fileSize) {
+      if (meta.childNodes.length) meta.append(el('span', { class: 'dot-sep' }));
+      meta.append(el('span', { text: formatBytes(it.fileSize) }));
+    }
+    if (meta.childNodes.length) body.append(meta);
 
-    // 하단 링크
+    var tags = el('div', { class: 'card-tags' });
+    (it.tags || []).slice(0, 3).forEach(function (t) { tags.append(el('span', { class: 'tag', text: '#' + t })); });
+    if (tags.childNodes.length) body.append(tags);
+    card.append(body);
+
     var foot = el('div', { class: 'card-foot' });
     if (it.url) {
       foot.append(el('a', {
-        class: 'card-link', href: it.url, target: '_blank', rel: 'noopener noreferrer',
-        text: '자료 열기 ↗', 'aria-label': it.title + ' 자료 열기 (새 창)'
-      }));
-    } else {
-      foot.append(el('span', { class: 'card-link pending', title: 'OneDrive 공유 링크가 아직 연결되지 않았습니다' },
-        el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M12 3a9 9 0 1 1-8.5 6 1 1 0 0 1 1.9.6A7 7 0 1 0 12 5a1 1 0 0 1 0-2Zm0 4a1 1 0 0 1 1 1v3.6l2.3 1.3a1 1 0 1 1-1 1.7l-2.8-1.6A1 1 0 0 1 11 12V8a1 1 0 0 1 1-1Z" fill="currentColor"/></svg>' }),
-        '공유 링크 연결 예정'
+        class: 'card-link ready', href: it.url, target: '_blank', rel: 'noopener noreferrer',
+        'aria-label': it.title + ' 자료 열기 (새 창)'
+      },
+        '자료 열기',
+        el('span', { html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
       ));
+    } else {
+      foot.append(el('button', {
+        type: 'button', class: 'card-link pending', title: 'OneDrive 공유 링크가 아직 연결되지 않았습니다',
+        onclick: function (ev) { ev.stopPropagation(); openDetail(it.id); }
+      }, '공유 링크 연결 예정'));
     }
     card.append(foot);
 
-    // 관리자 버튼
     if (adminUnlocked) {
       var adm = el('div', { class: 'card-admin' },
-        el('button', { type: 'button', class: 'admin-mini link', text: it.url ? '링크 수정' : '링크 연결', onclick: function () { openEditor(it, true); } }),
-        el('button', { type: 'button', class: 'admin-mini', text: '수정', onclick: function () { openEditor(it, false); } }),
-        el('button', { type: 'button', class: 'admin-mini danger', text: '삭제', onclick: function () { askDelete(it); } })
+        el('button', { type: 'button', class: 'admin-mini link', text: it.url ? '링크 수정' : '링크 연결', onclick: function (ev) { ev.stopPropagation(); openEditor(it, true); } }),
+        el('button', { type: 'button', class: 'admin-mini', text: '수정', onclick: function (ev) { ev.stopPropagation(); openEditor(it, false); } }),
+        el('button', { type: 'button', class: 'admin-mini danger', text: '삭제', onclick: function (ev) { ev.stopPropagation(); askDelete(it); } })
       );
-      if (it.onedrivePath) {
-        adm.append(el('span', { class: 'card-path', title: it.onedrivePath }, 'OneDrive: ' + it.onedrivePath));
-      }
+      if (it.onedrivePath) adm.append(el('span', { class: 'card-path', title: it.onedrivePath }, 'OneDrive · ' + it.onedrivePath));
       card.append(adm);
     }
     return card;
@@ -441,8 +490,80 @@
     var fu = $('footerUpdated');
     if (fu) {
       var updated = (data.site && data.site.updatedAt) || '';
-      fu.textContent = updated ? ('최근 갱신 ' + updated) : '';
+      fu.textContent = updated ? ('최근 갱신 ' + updated.replace(/-/g, '.')) : '';
     }
+  }
+
+  // ---------------------------------------------------------------- 상세 드로어
+  function openDetail(id) {
+    var it = data.items.filter(function (i) { return i.id === id; })[0];
+    if (!it) return;
+    detailId = id;
+    var cat = categoryById(it.category) || { name: it.category, color: 'slate' };
+    var body = $('detailBody');
+    body.textContent = '';
+
+    // cover
+    var dCover = coverEl(it, 'detail-cover');
+    body.append(dCover);
+
+    var content = el('div', { class: 'detail-content' });
+    content.append(el('div', { class: 'detail-badges' },
+      el('span', { class: 'badge ' + (cat.color || 'neutral'), text: cat.name }),
+      el('span', { class: 'badge neutral', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() }),
+      it.url ? el('span', { class: 'badge mint', text: '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' })
+    ));
+    content.append(el('h2', { class: 'detail-title', id: 'detailTitle', text: it.title }));
+    if (it.description) content.append(el('p', { class: 'detail-desc', text: it.description }));
+
+    var dl = el('dl', { class: 'detail-meta' });
+    function addRow(label, value) {
+      if (!value) return;
+      dl.append(el('div', { class: 'row' }, el('dt', { text: label }), el('dd', { text: value })));
+    }
+    addRow('날짜', it.date ? formatDate(it.date) : '');
+    addRow('월', (it.month || []).length ? it.month.map(function (m) { return m + '월'; }).join(', ') : '');
+    addRow('절기', (it.season || []).length ? it.season.map(seasonLabel).join(', ') : '');
+    addRow('파일 형식', TYPE_LABELS[it.type] || (it.type || '').toUpperCase());
+    addRow('파일 크기', it.fileSize ? formatBytes(it.fileSize) : '');
+    addRow('파일 이름', it.fileName || '');
+    if (adminUnlocked) addRow('OneDrive 경로', it.onedrivePath || '');
+    content.append(dl);
+
+    if ((it.tags || []).length) {
+      var t = el('div', { class: 'detail-tags' });
+      it.tags.forEach(function (x) { t.append(el('span', { class: 'tag', text: '#' + x })); });
+      content.append(t);
+    }
+
+    var actions = el('div', { class: 'detail-actions' });
+    if (it.url) {
+      actions.append(el('a', { class: 'btn btn-ink', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
+        '자료 열기',
+        el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+      ));
+    } else {
+      actions.append(el('button', { type: 'button', class: 'btn btn-hairline', disabled: true, style: 'opacity:.7;cursor:default', text: '공유 링크 연결 예정' }));
+    }
+    content.append(actions);
+
+    content.append(el('p', { class: 'detail-note', text: it.url
+      ? '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.'
+      : '아직 OneDrive 공유 링크가 연결되지 않아 바로 내려받을 수 없어요. 공유 링크가 연결되면 이 화면에서 바로 열 수 있습니다. 원본은 런던순복음교회 유아부 OneDrive에 보관되어 있습니다.' }));
+
+    if (adminUnlocked) {
+      content.append(el('div', { class: 'detail-admin' },
+        el('button', { type: 'button', class: 'admin-mini link', text: it.url ? '링크 수정' : '링크 연결', onclick: function () { closeModal('detailModal'); openEditor(it, true); } }),
+        el('button', { type: 'button', class: 'admin-mini', text: '수정', onclick: function () { closeModal('detailModal'); openEditor(it, false); } }),
+        el('button', { type: 'button', class: 'admin-mini danger', text: '삭제', onclick: function () { closeModal('detailModal'); askDelete(it); } })
+      ));
+    }
+
+    body.append(content);
+    openModal('detailModal');
+    var drawer = $('detailModal').querySelector('.drawer');
+    if (drawer) drawer.scrollTop = 0;
+    setTimeout(function () { $('detailClose').focus(); }, 40);
   }
 
   // ---------------------------------------------------------------- modal helpers
@@ -456,16 +577,16 @@
     var m = $(id);
     if (!m || m.hidden) return;
     m.hidden = true;
-    if (!$$('.modal-backdrop').some(function (x) { return !x.hidden; })) document.body.style.overflow = '';
+    if (id === 'detailModal') detailId = null;
+    if (!$$('.modal-backdrop, .drawer-backdrop').some(function (x) { return !x.hidden; })) document.body.style.overflow = '';
     if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
   }
   function closeTopModal() {
-    var open = $$('.modal-backdrop').filter(function (x) { return !x.hidden; });
-    if (!open.length) return;
-    // 확인 모달이 열려 있으면 확인 모달을 먼저 닫음
-    var confirmEl = $('confirmModal');
-    var target = !confirmEl.hidden ? confirmEl : open[open.length - 1];
-    closeModal(target.id);
+    var order = ['confirmModal', 'editorModal', 'pwModal', 'loginModal', 'detailModal'];
+    for (var i = 0; i < order.length; i++) {
+      var m = $(order[i]);
+      if (m && !m.hidden) { closeModal(order[i]); return; }
+    }
   }
   function showConfirm(opts) {
     $('confirmTitle').textContent = opts.title || '확인';
@@ -552,11 +673,8 @@
     $('edCategory').value = editing ? (item.category || defaultCategory) : defaultCategory;
     var typeSel = $('edType');
     var t = editing ? (item.type || 'etc') : 'pptx';
-    if (!TYPE_LABELS[t] || !$$('option', typeSel).some(function (o) { return o.value === t; })) {
-      typeSel.value = 'etc';
-    } else {
-      typeSel.value = t;
-    }
+    if (!$$('option', typeSel).some(function (o) { return o.value === t; })) typeSel.value = 'etc';
+    else typeSel.value = t;
     $('edDate').value = editing ? (item.date || '') : '';
     $('edSize').value = editing && item.fileSize ? String(item.fileSize) : '';
     $('edTags').value = editing ? (item.tags || []).join(', ') : '';
@@ -577,7 +695,7 @@
 
     openModal('editorModal');
     setTimeout(function () {
-      if (focusUrl && editing) { $('edUrl').focus(); $('edUrl').select && $('edUrl').select(); }
+      if (focusUrl && editing) { $('edUrl').focus(); if ($('edUrl').select) $('edUrl').select(); }
       else $('edTitle').focus();
     }, 40);
   }
@@ -720,6 +838,19 @@
     e.hidden = false;
   }
 
+  // ---------------------------------------------------------------- quick actions
+  function applyPreset(preset) {
+    state = Object.assign({ category: 'all', month: 'all', season: 'all', q: '' }, preset);
+    $('searchInput').value = '';
+    $('monthSelect').value = 'all';
+    $('seasonSelect').value = 'all';
+    renderFilters();
+    renderCategories();
+    renderCards();
+    var b = $('browse');
+    if (b && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
   // ---------------------------------------------------------------- events
   function bindEvents() {
     $('adminBtn').addEventListener('click', function () {
@@ -730,6 +861,14 @@
         openLogin();
       }
     });
+    $('searchJumpBtn').addEventListener('click', function () {
+      var input = $('searchInput');
+      if (input.scrollIntoView) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(function () { input.focus(); }, 250);
+    });
+    $('heroSermonBtn').addEventListener('click', function () { applyPreset({ category: 'sermon', season: 'christmas' }); });
+    $('heroPlanBtn').addEventListener('click', function () { applyPreset({ category: 'plan' }); });
+
     $('loginForm').addEventListener('submit', function (ev) { ev.preventDefault(); tryUnlock($('loginPassword').value); });
     $('loginCancel').addEventListener('click', function () { pendingAfterLogin = null; closeModal('loginModal'); });
 
@@ -756,6 +895,8 @@
     $('edCancel').addEventListener('click', function () { closeModal('editorModal'); });
     $('edClose').addEventListener('click', function () { closeModal('editorModal'); });
 
+    $('detailClose').addEventListener('click', function () { closeModal('detailModal'); });
+
     $('confirmOk').addEventListener('click', function () {
       var fn = confirmAction;
       confirmAction = null;
@@ -765,7 +906,7 @@
     $('confirmCancel').addEventListener('click', function () { confirmAction = null; closeModal('confirmModal'); });
 
     // 배경 클릭으로 닫기
-    $$('.modal-backdrop').forEach(function (backdrop) {
+    $$('.modal-backdrop, .drawer-backdrop').forEach(function (backdrop) {
       backdrop.addEventListener('mousedown', function (ev) {
         if (ev.target === backdrop) {
           if (backdrop.id === 'confirmModal') confirmAction = null;
@@ -786,10 +927,12 @@
       searchTimer = setTimeout(function () { state.q = v; renderCards(); }, 120);
     });
     $('monthSelect').addEventListener('change', function (ev) { state.month = ev.target.value; renderCards(); });
+    $('seasonSelect').addEventListener('change', function (ev) { state.season = ev.target.value; renderCards(); });
     $('resetFilters').addEventListener('click', function () {
       state = { category: 'all', month: 'all', season: 'all', q: '' };
       $('searchInput').value = '';
       $('monthSelect').value = 'all';
+      $('seasonSelect').value = 'all';
       renderCategories(); renderFilters(); renderCards();
     });
   }
