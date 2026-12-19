@@ -12,8 +12,8 @@
   var LS_DATA = 'lfgc_archive_data_v1';
   var LS_PW = 'lfgc_archive_pw_hash_v1';
   var SS_ADMIN = 'lfgc_archive_admin_v1';
-  // SHA-256('1004') — 기본 관리자 비밀번호의 해시 (평문 저장 안 함)
-  var DEFAULT_PW_HASH = '75992a5ac67ff644d3063976c2effd10bdd93fcc109798e3d5c1acf2e530d01a';
+  // 기본 관리자 비밀번호의 SHA-256 해시 (평문 저장 안 함)
+  var DEFAULT_PW_HASH = '7bd909c8c050c3de74fe419633a8f08a10eb6ef1da9029979129c90b3d9dda63';
 
   var TYPE_LABELS = {
     pptx: 'PPT', pdf: 'PDF', md: '대본 MD', docx: 'DOCX', hwp: 'HWP', hwpx: 'HWPX',
@@ -846,7 +846,7 @@
     if (n1.length < 4) { pwError('새 비밀번호는 4자 이상으로 정해 주세요.'); return; }
     if (n1 !== n2) { pwError('새 비밀번호 확인이 일치하지 않아요.'); return; }
     try {
-      if (n1 === '1004') localStorage.removeItem(LS_PW);
+      if (sha256Hex(n1) === DEFAULT_PW_HASH) localStorage.removeItem(LS_PW);
       else localStorage.setItem(LS_PW, sha256Hex(n1));
     } catch (e) { pwError('이 브라우저에 저장하지 못했어요.'); return; }
     closeModal('pwModal');
