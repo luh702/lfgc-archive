@@ -512,6 +512,16 @@
       return a.title.localeCompare(b.title, 'ko');
     });
   }
+  // 연극 · 스킷 영상: 1월 → 12월 월별 오름차순, 같은 달은 연도 · 제목 순, 월 정보 없으면 맨 뒤
+  function sortDramaByMonth(list) {
+    return list.slice().sort(function (a, b) {
+      var ma = (a.month && a.month.length) ? a.month[0] : 99, mb = (b.month && b.month.length) ? b.month[0] : 99;
+      if (ma !== mb) return ma - mb;
+      var ya = String(a.date || '').slice(0, 4), yb = String(b.date || '').slice(0, 4);
+      if (ya !== yb) return ya < yb ? -1 : 1;
+      return String(a.title).localeCompare(String(b.title), 'ko');
+    });
+  }
 
   // ---------------------------------------------------------------- contextual filters
   function chipRow(label, options, current, onPick) {
@@ -841,11 +851,7 @@
     var base = itemsInCategory('drama').filter(function (i) { return matchQuery(i, tokens); });
     var videos = base.filter(function (i) { return i.subgroup === 'video'; });
     var others = base.filter(function (i) { return i.subgroup !== 'video' && !i.relatedVideoId; });
-    videos = sortByDateDesc(videos).sort(function (a, b) {
-      var da = a.date || '', db = b.date || '';
-      if (da !== db) return da < db ? 1 : -1;
-      return String(a.title).localeCompare(String(b.title), 'ko');
-    });
+    videos = sortDramaByMonth(videos);
     others = sortByAssetGroup(others);
     var linked = data.items.filter(function (i) { return i.relatedVideoId; }).length;
     if (videos.length) {
