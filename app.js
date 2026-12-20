@@ -36,7 +36,7 @@
     { id: 'winter', label: '겨울 · 신년성회', short: '신년성회' },
     { id: 'spring', label: '봄 · 부활성회', short: '부활성회' },
     { id: 'summer', label: '여름 · 여름성경학교', short: '여름성경학교' },
-    { id: 'autumn', label: '가을 · 가성회', short: '가성회' }
+    { id: 'autumn', label: '가을 · 가을성회', short: '가을성회' }
   ];
   // 성경학교 · 성회 역할 순서
   var VBS_ROLES = [
