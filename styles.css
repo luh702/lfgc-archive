@@ -597,3 +597,157 @@ main{max-width:1180px;margin:0 auto;padding:0 24px 64px}
 @media (prefers-reduced-motion:reduce){
   *{animation:none !important;transition:none !important;scroll-behavior:auto !important}
 }
+
+/* =========================================================
+   2026-12-20 · 6개 메뉴 개편 추가 스타일
+   ========================================================= */
+.cover-art.flip{transform:scaleX(-1)}
+
+/* 상단 수치 스트립: 3개 (수록 자료 · 카테고리 · 유튜브 영상) */
+.stat-strip{grid-template-columns:repeat(3, minmax(0,1fr))}
+
+/* ---------------- 문맥별 필터 칩 (월별 · 시즌 · 연도 · 구분) ---------------- */
+.context-filters{display:flex;flex-direction:column;gap:8px;padding:12px 2px 2px}
+.chip-row{display:flex;align-items:flex-start;gap:10px}
+.chip-row-label{flex:none;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding-top:7px;min-width:46px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.filter-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  border:1px solid var(--line-strong);background:#fff;border-radius:999px;
+  padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--ink-2);letter-spacing:-0.01em;
+  transition:background .14s ease, border-color .14s ease, color .14s ease, transform .14s ease;
+  white-space:nowrap;
+}
+.filter-chip:hover{background:var(--bg-2);border-color:rgba(20,24,33,.2)}
+.filter-chip-count{font-size:10.5px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.filter-chip.is-active{background:var(--ink);border-color:var(--ink);color:#fff;box-shadow:0 6px 14px -8px rgba(20,24,33,.45)}
+.filter-chip.is-active .filter-chip-count{color:rgba(255,255,255,.62)}
+
+/* ---------------- 카테고리 섹션 ---------------- */
+#archiveSections{display:flex;flex-direction:column;gap:30px}
+.archive-section{min-width:0}
+.section-head{display:flex;flex-direction:column;gap:4px;margin:0 2px 14px}
+.section-head-main{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.section-title{margin:0;font-size:19px;font-weight:720;letter-spacing:-0.03em;color:var(--ink);line-height:1.3}
+.section-count{
+  font-size:11.5px;font-weight:600;color:var(--muted);background:var(--bg-2);
+  border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.section-note{margin:0;font-size:12.5px;color:var(--muted);line-height:1.65}
+
+/* 접힌 참고 자료 (2023~2027 학년도 운영 계획 파일) — 탭이 아니라 월별 주일 예배 안의 작은 접기 */
+.ref-collapse{
+  border:1px solid var(--line);border-radius:var(--radius-lg);background:rgba(255,255,255,.6);
+  padding:0;overflow:hidden;
+}
+.ref-collapse > summary{
+  list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:13px 16px;cursor:pointer;user-select:none;
+}
+.ref-collapse > summary::-webkit-details-marker{display:none}
+.ref-collapse > summary::before{
+  content:'';width:7px;height:7px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);
+  transform:rotate(-45deg);margin-right:2px;transition:transform .18s ease;flex:none;
+}
+.ref-collapse[open] > summary::before{transform:rotate(45deg)}
+.ref-collapse > summary:hover .ref-summary-title{color:var(--ink)}
+.ref-summary-title{font-size:13.5px;font-weight:700;color:var(--ink-2);letter-spacing:-0.02em}
+.ref-summary-count{font-size:11px;font-weight:600;color:var(--muted)}
+.ref-summary-hint{font-size:11px;color:var(--faint);margin-left:auto}
+.ref-collapse[open] .ref-summary-hint{visibility:hidden}
+.ref-note{margin:0;padding:0 16px 12px;font-size:12px;color:var(--muted);line-height:1.6}
+.ref-collapse .archive-grid{padding:2px 14px 16px}
+
+/* ---------------- 오디오 카드 ---------------- */
+.card-audio{width:100%;height:34px;margin-top:6px;display:block;border-radius:8px}
+.card-foot.is-audio{gap:6px}
+.card-foot.is-audio .card-link.ready{flex:1 1 auto;min-width:0}
+.card-link.download-link{
+  flex:none;width:auto;padding:0 12px;background:#fff;border:1px solid var(--line-strong);color:var(--ink-2);
+  font-size:12px;
+}
+.card-link.download-link:hover{background:var(--bg-2);border-color:rgba(20,24,33,.22);transform:translateY(-1px)}
+
+/* ---------------- 연극 · 스킷 영상 아래 연결 자료 ---------------- */
+.asset-toggle{
+  display:flex;align-items:center;gap:7px;width:calc(100% - 12px);margin:2px 6px 6px;
+  border:1px dashed var(--line-strong);background:rgba(255,255,255,.7);border-radius:12px;
+  padding:9px 11px;font-size:12px;font-weight:600;color:var(--ink-2);letter-spacing:-0.01em;
+  transition:background .14s ease, border-color .14s ease, color .14s ease;
+}
+.asset-toggle:hover{background:#fff;border-color:rgba(20,24,33,.24);color:var(--ink)}
+.asset-toggle-ico{display:inline-flex;color:var(--rose)}
+.asset-toggle-label{flex:1;text-align:left}
+.asset-toggle-caret{display:inline-flex;color:var(--muted);transition:transform .18s ease}
+.asset-toggle.is-open .asset-toggle-caret{transform:rotate(180deg)}
+.asset-toggle.is-open{border-style:solid;background:#fff}
+
+.video-assets{
+  margin:0 6px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+  padding:10px 10px 8px;cursor:default;
+}
+.video-assets-title{margin:0 0 6px;font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.02em}
+
+.asset-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.asset-row{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:8px;
+  padding:7px 8px;border-radius:9px;background:#fff;border:1px solid var(--line);cursor:pointer;
+  transition:border-color .12s ease, box-shadow .12s ease;
+}
+.asset-row:hover{border-color:var(--line-strong);box-shadow:var(--shadow-xs)}
+.asset-main{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.asset-top{display:flex;align-items:baseline;gap:6px;min-width:0}
+.asset-type{
+  flex:none;font-family:'SFMono-Regular',ui-monospace,Menlo,Consolas,monospace;font-size:9.5px;font-weight:700;
+  letter-spacing:.03em;color:var(--ink-2);background:var(--bg-2);border-radius:5px;padding:1px 5px;
+}
+.asset-name{font-size:12px;font-weight:600;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.asset-audio{width:100%;max-width:280px;height:30px;display:block}
+.asset-links{flex:none;display:flex;align-items:center;gap:4px}
+.asset-open{
+  display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--indigo);
+  text-decoration:none;white-space:nowrap;padding:4px 7px;border-radius:7px;border:1px solid rgba(63,75,140,.2);
+  background:#fff;
+}
+.asset-open:hover{background:var(--indigo-soft)}
+
+/* 상세 드로어: 영상 바로 아래 연결 자료 */
+.detail-assets{background:var(--surface);border-bottom:1px solid var(--line);padding:16px 24px 14px;display:flex;flex-direction:column;gap:8px}
+.detail-assets-head{display:flex;align-items:baseline;gap:8px}
+.detail-assets-title{margin:0;font-size:13.5px;font-weight:720;letter-spacing:-0.02em;color:var(--ink)}
+.detail-assets-count{font-size:11px;font-weight:600;color:var(--muted)}
+
+/* 오디오 상세 */
+.detail-audio-wrap{display:flex;flex-direction:column;gap:6px}
+.detail-audio{width:100%;height:44px;display:block}
+.detail-audio-hint{margin:0;font-size:11.5px;color:var(--muted);line-height:1.6}
+
+/* 관련 영상 되돌아가기 */
+.related-video{
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 13px;
+}
+.related-label{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.related-title{font-size:13px;font-weight:700;color:var(--ink);line-height:1.5}
+.related-video .btn{margin-top:2px}
+
+@media (max-width:1024px){
+  .stat-strip{grid-template-columns:repeat(3, minmax(0,1fr))}
+}
+@media (max-width:720px){
+  .stat-strip{grid-template-columns:repeat(3, minmax(0,1fr))}
+  .stat{padding:12px 10px 10px}
+  .stat:nth-child(n+3){border-top:0}
+  .stat:nth-child(2){border-left:1px solid var(--line)}
+  .stat:nth-child(3){border-left:1px solid var(--line);border-top:0;padding-left:12px}
+  .stat dd{font-size:20px}
+  .stat dt{font-size:10.5px}
+  .chip-row{flex-direction:column;gap:5px}
+  .chip-row-label{padding-top:0;min-width:0}
+  .chips{flex-wrap:wrap;gap:5px}
+  .filter-chip{padding:5px 10px;font-size:12px}
+  #archiveSections{gap:24px}
+  .section-title{font-size:17px}
+  .detail-assets{padding:14px 18px 12px}
+  .asset-audio{max-width:100%}
+}

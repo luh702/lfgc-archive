@@ -1,15 +1,23 @@
 /* =========================================================
    런던순복음교회 유아부 아카이브 — app.js
-   - data/archive-data.json 을 읽어 에디토리얼 아카이브 카드 렌더링
-   - 카테고리 · 월별 · 절기별 필터 · 키워드 검색 · 상세 드로어
+   - data/archive-data.json 을 읽어 6개 메뉴(월별 주일 예배 · 성경학교 · 성회 ·
+     연극 · 스킷 · 율동 · 찬양 · 공과 · 만들기 · PPT 게임 · 놀이)로 렌더링
+   - 카테고리별 필터(월별 · 시즌/연도 · 암송 종류 · 구분), 키워드 검색
+   - 연극 · 스킷: 유튜브 영상 아래에 연결된 대본 · 배경 PPT · 음원 바로 펼침
+   - 오디오(mp3 · m4a · wav): 1drv.ms 보기 링크 + ?download=1 로 바로 듣는 <audio> 플레이어
    - 관리자(비밀번호, SHA-256 해시 검증) : 추가 · 수정 · 삭제 · 링크 연결
      → 브라우저 localStorage 저장 + data/archive-data.json 내보내기/가져오기
+
+   참고(디자인 메모): YouTube 썸네일이 없는 파일 카드는 파일 형식(PDF · PPTX · JPG · PNG)별
+   라인 일러스트를 공통으로 씁니다. 같은 형식의 카드가 한 섹션에 몰리면 같은 그림이 반복되어
+   중복처럼 보일 수 있어, 카드마다 아이디 해시로 일러스트를 좌우 반전(.cover-art.flip)해
+   미세한 변화를 줍니다. (2026-12-20: 2026 졸업장 이미지 10건은 개인별 졸업장이라 목록에서 제외)
    ========================================================= */
 (function () {
   'use strict';
 
   var DATA_URL = 'data/archive-data.json';
-  var LS_DATA = 'lfgc_archive_data_v1';
+  var LS_DATA = 'lfgc_archive_data_v2';
   var LS_PW = 'lfgc_archive_pw_hash_v1';
   var SS_ADMIN = 'lfgc_archive_admin_v1';
   // 기본 관리자 비밀번호의 SHA-256 해시 (평문 저장 안 함)
@@ -20,17 +28,59 @@
     xlsx: 'XLSX', png: 'PNG', jpg: 'JPG', jpeg: 'JPG', mp4: 'MP4', mov: 'MOV',
     mp3: 'MP3', m4a: 'M4A', wav: 'WAV', zip: 'ZIP', youtube: 'YouTube', etc: '기타'
   };
+  var AUDIO_TYPES = { mp3: true, m4a: true, wav: true };
   var WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+  // 성경학교 · 성회 4시즌
+  var VBS_SEASONS = [
+    { id: 'winter', label: '겨울 · 신년성회', short: '신년성회' },
+    { id: 'spring', label: '봄 · 부활성회', short: '부활성회' },
+    { id: 'summer', label: '여름 · 여름성경학교', short: '여름성경학교' },
+    { id: 'autumn', label: '가을 · 가성회', short: '가성회' }
+  ];
+  // 성경학교 · 성회 역할 순서
+  var VBS_ROLES = [
+    { id: 'plan', title: '계획표 · 시간표', note: '시간표 · 계획서 · 일정표 · 안내' },
+    { id: 'sermon', title: '설교 PPT · 원고', note: '성회 · 성경학교 설교 PPT와 설교 원고' },
+    { id: 'craft', title: '공과 · 만들기', note: '공과 · 만들기 도안과 활동 자료' },
+    { id: 'game', title: '게임 · 활동', note: '게임 · 미니올림픽 · 활동' },
+    { id: 'drama', title: '연극 · 대본', note: '성경학교 · 성회 연극 대본' },
+    { id: 'media', title: '영상 · 음향 · 이미지', note: '찬양 · 음향 · 영상 · 이미지' }
+  ];
+  // 율동 · 찬양 안의 구분
+  var DANCE_VIEWS = [
+    { id: 'video', title: '율동 · 찬양 영상', note: '런던순복음교회 유튜브 @lfgcmmt 에 공개된 교사 율동 · 찬양 영상' },
+    { id: 'praise', title: '찬양 음원', note: '주기도문 · 축복송 · 헌금송 · 예배 진행 음원' },
+    { id: 'recitation', title: '성경 암송', note: 'AR · MR 반주 · 월별 암송 · 졸업암송' }
+  ];
+  var RECIT_TYPES = [
+    { id: '졸업암송', label: '졸업암송' },
+    { id: 'AR', label: 'AR' },
+    { id: 'MR', label: 'MR' }
+  ];
+  // 공과 · 만들기 구분
+  var CRAFT_VIEWS = [
+    { id: 'craft', title: '공과 · 만들기', note: '공과 활동과 만들기 도안' },
+    { id: 'event', title: '행사 · 졸업', note: '졸업 · 어버이날 등 행사 자료' },
+    { id: 'hangul', title: '한글 연습', note: '한글 글자 연습 자료' },
+    { id: 'etc', title: '운영 · 기타', note: '운영에 필요한 기타 자료' }
+  ];
+  // PPT 게임 · 놀이 구분
+  var GAME_VIEWS = [
+    { id: 'ppt', title: 'PPT 게임 · 퀴즈', note: 'PPT로 바로 진행하는 게임 · 퀴즈' },
+    { id: 'sheet', title: '활동지 · 놀이', note: '인쇄해서 쓰는 게임 활동지' },
+    { id: 'retreat', title: '성경학교 · 성회 게임', note: 'OX 게임 · 카드 짝꿍 찾기 — 성경학교 · 성회에서 사용' }
+  ];
 
   // 카테고리별 커버 라인 일러스트 (정적 내부 상수)
   var COVER_STROKE = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
   var COVER_ART = {
-    sermon: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="24" y="16" width="112" height="70" rx="8"/><path d="M80 86v12M60 106l20-8 20 8"/><path d="M66 40l26 13-26 13V40Z"/><path d="M42 28h10M42 36h5" opacity=".45"/><path d="M112 30h10M112 38h5" opacity=".45"/></svg>',
+    worship: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="24" y="16" width="112" height="70" rx="8"/><path d="M80 86v12M60 106l20-8 20 8"/><path d="M66 40l26 13-26 13V40Z"/><path d="M42 28h10M42 36h5" opacity=".45"/><path d="M112 30h10M112 38h5" opacity=".45"/></svg>',
+    vbs: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M80 16 30 34h100L80 16Z"/><path d="M44 44v40M64 44v40M96 44v40M116 44v40"/><path d="M28 94h104"/><path d="M80 36v8" opacity=".5"/></svg>',
     craft: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="58" y="14" width="68" height="82" rx="8"/><path d="M58 34h28M58 44h18" opacity=".45"/><path d="M40 30l42 42M40 72l42-42"/><circle cx="32" cy="88" r="8"/><circle cx="32" cy="18" r="8"/></svg>',
-    home: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M30 58 80 18l50 40"/><path d="M44 50v44a4 4 0 0 0 4 4h64a4 4 0 0 0 4-4V50"/><path d="M80 78c-8-5-12-10-8-15 3-4 8-2 8 2 0-4 5-6 8-2 4 5 0 10-8 15Z"/></svg>',
+    game: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><circle cx="52" cy="60" r="26"/><circle cx="108" cy="60" r="26"/><path d="M42 52l20 16M42 68l20-16" opacity=".8"/><path d="M98 60h20M108 50v20" opacity=".8"/></svg>',
     dance: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M68 86V32l44-10v50"/><circle cx="56" cy="90" r="11"/><circle cx="100" cy="78" r="11"/><path d="M68 46l44-10" opacity=".5"/><path d="M22 100c8-6 16-6 24 0s16 6 24 0" opacity=".4"/></svg>',
-    drama: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M74 18l12 24 26 4-19 18 5 26-24-13-24 13 5-26-19-18 26-4 12-24Z"/><path d="M124 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" opacity=".5"/><path d="M130 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" opacity=".4"/></svg>',
-    plan: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="28" y="22" width="104" height="82" rx="10"/><path d="M28 44h104M52 14v16M108 14v16"/><path d="M48 62h8M68 62h8M88 62h8M108 62h8M48 80h8M68 80h8M88 80h8" opacity=".55"/></svg>'
+    drama: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><path d="M74 18l12 24 26 4-19 18 5 26-24-13-24 13 5-26-19-18 26-4 12-24Z"/><path d="M124 24l3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7Z" opacity=".5"/><path d="M130 78l2 5 5 2-5 2-2 5-2-5-5-2 5-2 2-5Z" opacity=".4"/></svg>'
   };
 
   // 파일 형식별 커버 라인 일러스트 (카테고리 그림보다 먼저 적용)
@@ -47,15 +97,21 @@
     zip: '<svg viewBox="0 0 160 120" ' + COVER_STROKE + ' aria-hidden="true"><rect x="34" y="32" width="92" height="72" rx="9"/><path d="M58 32V22h44v10M80 44v10M80 62v10M80 80h.01"/></svg>'
   };
   function coverArtFor(it) {
-    return COVER_ART_BY_TYPE[it.type] || COVER_ART[it.category] || COVER_ART.plan;
+    return COVER_ART_BY_TYPE[it.type] || COVER_ART[it.category] || COVER_ART.worship;
+  }
+  function hashFlip(str) {
+    var h = 0;
+    for (var i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+    return (h % 2) === 1;
   }
 
   var originalData = null;   // data/archive-data.json 원본
   var data = null;           // 현재 화면에 쓰는 자료
+  var itemById = {};
   var adminUnlocked = false;
   var pendingAfterLogin = null;
   var lastFocus = null;
-  var state = { category: 'all', month: 'all', season: 'all', q: '' };
+  var state = { category: 'all', q: '', month: 'all', year: 'all', vbsSeason: 'all', danceView: 'all', recitationType: 'all', recMonth: 'all', craftView: 'all', gameView: 'all' };
   var confirmAction = null;
   var detailId = null;
 
@@ -115,10 +171,43 @@
     for (var i = 0; i < data.seasons.length; i++) if (data.seasons[i].id === id) return data.seasons[i].label;
     return id;
   }
+  function vbsSeason(id) {
+    for (var i = 0; i < VBS_SEASONS.length; i++) if (VBS_SEASONS[i].id === id) return VBS_SEASONS[i];
+    return null;
+  }
+  function vbsSeasonLabel(id) { var s = vbsSeason(id); return s ? s.label : ''; }
+  function vbsSeasonShort(id) { var s = vbsSeason(id); return s ? s.short : ''; }
   function coverYear(it) {
     if (it.date && /^\d{4}/.test(it.date)) return it.date.slice(0, 4);
     var m = String(it.title || '').match(/20\d{2}/);
-    return m ? m[0] : '';
+    if (m) return m[0];
+    // 날짜 · 제목에 연도가 없으면 폴더 경로의 연도(예: LFGC 유아부 여름성경학교/2024/…)에서 찾는다
+    m = String(it.folderPath || '').match(/(?:^|\/)(20\d{2})(?:년|\b)/);
+    return m ? m[1] : '';
+  }
+  function itemCategories(it) {
+    var arr = [it.category];
+    (it.secondaryCategories || []).forEach(function (c) { if (arr.indexOf(c) === -1) arr.push(c); });
+    return arr;
+  }
+  function inCategory(it, cat) { return itemCategories(it).indexOf(cat) !== -1; }
+  function itemsInCategory(cat) { return data.items.filter(function (it) { return inCategory(it, cat); }); }
+  function isAudio(it) { return !!it && !!AUDIO_TYPES[it.type] && !!it.url; }
+  function audioSrc(it) { return it.url + (it.url.indexOf('?') === -1 ? '?download=1' : '&download=1'); }
+  function isYoutube(it) { return it.linkType === 'youtube' && !!it.youtubeId; }
+  function assetsForVideo(videoId) {
+    return data.items.filter(function (i) { return i.relatedVideoId === videoId; }).sort(compareAsset);
+  }
+  function gameSubgroup(it) {
+    if (it.category === 'game') return it.subgroup;
+    if (it.subgroup === 'game' || it.vbsRole === 'game') return 'retreat';
+    return it.subgroup;
+  }
+  function compareAsset(a, b) {
+    var rank = { docx: 0, hwp: 0, hwpx: 0, pdf: 0, pptx: 1, mp3: 2, m4a: 2, wav: 2, mp4: 3, png: 4, jpg: 4, jpeg: 4 };
+    var ra = rank[a.type] !== undefined ? rank[a.type] : 5, rb = rank[b.type] !== undefined ? rank[b.type] : 5;
+    if (ra !== rb) return ra - rb;
+    return String(a.title).localeCompare(String(b.title), 'ko');
   }
 
   var toastTimer = null;
@@ -193,6 +282,15 @@
     var m = /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/.exec(url || '');
     return m ? m[1] : '';
   }
+  function defaultSubgroup(cat) {
+    if (cat === 'worship') return 'sermon';
+    if (cat === 'vbs') return 'sermon';
+    if (cat === 'drama') return 'other';
+    if (cat === 'dance') return 'praise';
+    if (cat === 'craft') return 'craft';
+    if (cat === 'game') return 'ppt';
+    return '';
+  }
   function normalizeItem(it) {
     it = it || {};
     var url = typeof it.url === 'string' ? it.url.trim() : '';
@@ -203,10 +301,18 @@
     if (isYt && !ytId) isYt = false;
     var months = Array.isArray(it.month) ? it.month : (it.month ? [it.month] : []);
     var seasons = Array.isArray(it.season) ? it.season : (it.season ? [it.season] : []);
+    var category = String(it.category || 'worship');
+    var secondary = Array.isArray(it.secondaryCategories) ? it.secondaryCategories.map(String).filter(function (c) { return c && c !== category; }) : [];
     return {
       id: String(it.id || ('custom-' + Math.random().toString(36).slice(2, 10))),
       title: String(it.title || '제목 없음'),
-      category: String(it.category || 'sermon'),
+      category: category,
+      subgroup: String(it.subgroup || defaultSubgroup(category)),
+      vbsSeason: String(it.vbsSeason || ''),
+      vbsRole: String(it.vbsRole || ''),
+      secondaryCategories: secondary,
+      relatedVideoId: String(it.relatedVideoId || ''),
+      recitationType: String(it.recitationType || ''),
       type: String(it.type || 'etc').toLowerCase(),
       fileName: String(it.fileName || ''),
       date: it.date ? String(it.date) : '',
@@ -236,11 +342,12 @@
     var seasons = Array.isArray(raw.seasons) && raw.seasons.length ? raw.seasons : (base.seasons || []);
     var site = Object.assign({}, base.site || {}, raw.site || {});
     return {
-      schemaVersion: raw.schemaVersion || 1,
+      schemaVersion: raw.schemaVersion || 2,
       site: site,
       categories: cats,
       seasons: seasons,
-      items: raw.items.map(normalizeItem)
+      items: raw.items.map(normalizeItem),
+      referenceItems: Array.isArray(raw.referenceItems) ? raw.referenceItems : (Array.isArray(base.referenceItems) ? base.referenceItems : [])
     };
   }
   function readSaved() {
@@ -261,9 +368,12 @@
       toast('이 브라우저에 저장하지 못했어요 (저장 공간 부족). JSON 내보내기를 이용해 주세요.');
     }
   }
-
   function cloneData(d) {
     return normalizeData(JSON.parse(JSON.stringify(d)));
+  }
+  function rebuildIndex() {
+    itemById = {};
+    (data.items || []).forEach(function (i) { itemById[i.id] = i; });
   }
 
   async function loadData() {
@@ -278,15 +388,21 @@
     } else {
       data = cloneData(originalData);
     }
+    rebuildIndex();
   }
 
-  // ---------------------------------------------------------------- rendering
+  // ---------------------------------------------------------------- rendering · common
   function renderAll() {
     renderCategories();
     renderFilters();
     renderStats();
-    renderCards();
+    renderSections();
     renderFooter();
+  }
+
+  function catCount(id) {
+    if (id === 'all') return data.items.length;
+    return itemsInCategory(id).length;
   }
 
   function renderCategories() {
@@ -296,20 +412,20 @@
     wrap.append(el('button', {
       type: 'button', class: 'cat-tab' + (state.category === 'all' ? ' is-active' : ''),
       role: 'tab', 'aria-selected': state.category === 'all' ? 'true' : 'false',
-      onclick: function () { state.category = 'all'; renderCategories(); renderCards(); }
+      onclick: function () { state.category = 'all'; renderAllTabsAndContent(); }
     },
       el('span', { class: 'cat-dot', style: 'background:#17191E' }),
       el('span', { text: '전체' }),
       el('span', { class: 'cat-count', text: total })
     ));
     data.categories.forEach(function (c) {
-      var count = data.items.filter(function (i) { return i.category === c.id; }).length;
+      var count = catCount(c.id);
       var color = CAT_DOT[c.color] || '#8A8F99';
       wrap.append(el('button', {
         type: 'button', class: 'cat-tab' + (state.category === c.id ? ' is-active' : ''),
         role: 'tab', 'aria-selected': state.category === c.id ? 'true' : 'false',
         title: c.desc || c.name,
-        onclick: function () { state.category = c.id; renderCategories(); renderCards(); }
+        onclick: function () { state.category = c.id; renderAllTabsAndContent(); }
       },
         el('span', { class: 'cat-dot', style: 'background:' + color }),
         el('span', { text: c.short || c.name }),
@@ -319,53 +435,30 @@
   }
   var CAT_DOT = { coral: '#C25A42', mint: '#4F7D6B', sky: '#4A6FA5', sun: '#A97C3F', rose: '#A85568', indigo: '#3F4B8C', slate: '#56607C' };
 
-  function renderFilters() {
-    // 월별
-    var sel = $('monthSelect');
-    var prevMonth = state.month;
-    sel.textContent = '';
-    sel.append(el('option', { value: 'all', text: '전체 월' }));
-    var monthCounts = {};
-    data.items.forEach(function (it) { (it.month || []).forEach(function (m) { monthCounts[m] = (monthCounts[m] || 0) + 1; }); });
-    for (var m = 1; m <= 12; m++) {
-      sel.append(el('option', { value: String(m), text: m + '월' + (monthCounts[m] ? ' · ' + monthCounts[m] : '') }));
-    }
-    sel.value = prevMonth;
-    if (sel.value !== prevMonth) { state.month = 'all'; sel.value = 'all'; }
-
-    // 절기별
-    var ssel = $('seasonSelect');
-    var prevSeason = state.season;
-    ssel.textContent = '';
-    ssel.append(el('option', { value: 'all', text: '전체 절기' }));
-    (data.seasons || []).forEach(function (s) {
-      var c = data.items.filter(function (i) { return (i.season || []).indexOf(s.id) !== -1; }).length;
-      ssel.append(el('option', { value: s.id, text: s.label + (c ? ' · ' + c : '') }));
-    });
-    ssel.value = prevSeason;
-    if (ssel.value !== prevSeason) { state.season = 'all'; ssel.value = 'all'; }
+  function renderAllTabsAndContent() {
+    renderCategories();
+    renderFilters();
+    renderSections();
   }
 
   function renderStats() {
     var wrap = $('heroStats');
     wrap.textContent = '';
     var total = data.items.length;
+    var ytCount = data.items.filter(function (i) { return i.type === 'youtube'; }).length;
     var updated = (data.site && data.site.updatedAt) || '';
     var fu = $('footerUpdated');
     if (fu) fu.textContent = updated ? ('최근 갱신 ' + updated.replace(/-/g, '.')) : '';
-    // 수록 자료가 없을 때는 0개 수치 스트립·바로가기 버튼을 숨겨 깔끔한 빈 화면으로 둔다
     wrap.hidden = total === 0;
     var heroActions = document.querySelector('.hero-actions');
     if (heroActions) heroActions.hidden = total === 0;
     var searchJump = $('searchJumpBtn');
     if (searchJump) searchJump.hidden = total === 0;
     if (total === 0) return;
-    var plan2027 = data.items.filter(function (i) { return (i.tags || []).indexOf('2027년') !== -1; }).length;
     var items = [
       { label: '수록 자료', value: total, unit: '개' },
       { label: '카테고리', value: data.categories.length, unit: '개' },
-      { label: '2027 연간계획표', value: plan2027, unit: '종' },
-      { label: '최근 갱신', value: updated ? updated.replace(/-/g, '.') : '—', unit: '' }
+      { label: '유튜브 영상', value: ytCount, unit: '편' }
     ];
     items.forEach(function (s) {
       wrap.append(el('div', { class: 'stat' },
@@ -375,68 +468,175 @@
     });
   }
 
-  function getFiltered() {
-    var q = state.q.trim().toLowerCase();
-    var tokens = q.split(/\s+/).filter(Boolean);
-    var list = data.items.filter(function (it) {
-      if (state.category !== 'all' && it.category !== state.category) return false;
-      if (state.month !== 'all' && (it.month || []).indexOf(Number(state.month)) === -1) return false;
-      if (state.season !== 'all' && (it.season || []).indexOf(state.season) === -1) return false;
-      if (tokens.length) {
-        var hay = [it.title, it.description, it.fileName, it.type, (it.tags || []).join(' '), (it.season || []).map(seasonLabel).join(' ')].join(' ').toLowerCase();
-        for (var t = 0; t < tokens.length; t++) if (hay.indexOf(tokens[t]) === -1) return false;
-      }
-      return true;
-    });
-    list.sort(function (a, b) {
+  // ---------------------------------------------------------------- search & filtering
+  function searchTokens() {
+    return state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  }
+  function haystack(it) {
+    var parts = [it.title, it.description, it.fileName, it.type, it.subgroup, it.recitationType, it.vbsSeason ? vbsSeasonLabel(it.vbsSeason) : '', (it.tags || []).join(' '), (it.season || []).map(seasonLabel).join(' ')];
+    (it.secondaryCategories || []).forEach(function (c) { var cat = categoryById(c); if (cat) parts.push(cat.name); });
+    var cat = categoryById(it.category); if (cat) parts.push(cat.name);
+    (it.month || []).forEach(function (m) { parts.push(m + '월'); });
+    return parts.join(' ').toLowerCase();
+  }
+  function matchQuery(it, tokens) {
+    if (!tokens.length) return true;
+    var hay = haystack(it);
+    for (var i = 0; i < tokens.length; i++) if (hay.indexOf(tokens[i]) === -1) return false;
+    return true;
+  }
+  function sortByDateDesc(list) {
+    return list.slice().sort(function (a, b) {
       var da = a.date || '', db = b.date || '';
       if (da !== db) return da < db ? 1 : -1;
       var ma = a.modifiedAt || '', mb = b.modifiedAt || '';
       if (ma !== mb) return ma < mb ? 1 : -1;
       return a.title.localeCompare(b.title, 'ko');
     });
-    return list;
+  }
+  function sortByModifiedTitle(list) {
+    return list.slice().sort(function (a, b) {
+      var da = a.date || '', db = b.date || '';
+      if (da !== db) return da < db ? 1 : -1;
+      var ma = a.modifiedAt || '', mb = b.modifiedAt || '';
+      if (ma !== mb) return ma < mb ? 1 : -1;
+      return a.title.localeCompare(b.title, 'ko');
+    });
+  }
+  function sortRecitation(list) {
+    return list.slice().sort(function (a, b) {
+      var ma = (a.month && a.month.length) ? a.month[0] : 99, mb = (b.month && b.month.length) ? b.month[0] : 99;
+      if (ma !== mb) return ma - mb;
+      var ta = a.recitationType || '', tb = b.recitationType || '';
+      if (ta !== tb) return ta.localeCompare(tb, 'ko');
+      return a.title.localeCompare(b.title, 'ko');
+    });
   }
 
-  function renderCards() {
-    var grid = $('archiveGrid');
-    var empty = $('emptyState');
-    grid.textContent = '';
-    var total = data.items.length;
-    var toolbar = document.querySelector('.browse .toolbar');
-    if (toolbar) toolbar.hidden = total === 0;
-    var list = getFiltered();
-    var isFiltered = state.category !== 'all' || state.month !== 'all' || state.season !== 'all' || state.q.trim() !== '';
-    var rc = $('resultCount');
-    rc.textContent = '';
-    if (isFiltered) {
-      rc.append('전체 ', el('b', { text: data.items.length }), '개 중 ', el('b', { text: list.length }), '개 자료');
-    } else {
-      rc.append(el('b', { text: list.length }), '개 자료');
-    }
-    $('resetFilters').hidden = !isFiltered;
+  // ---------------------------------------------------------------- contextual filters
+  function chipRow(label, options, current, onPick) {
+    var row = el('div', { class: 'chip-row' });
+    row.append(el('span', { class: 'chip-row-label', text: label }));
+    var chips = el('div', { class: 'chips', role: 'group', 'aria-label': label });
+    options.forEach(function (o) {
+      var btn = el('button', {
+        type: 'button', class: 'filter-chip' + (current === o.value ? ' is-active' : ''),
+        'aria-pressed': current === o.value ? 'true' : 'false',
+        onclick: function () { onPick(o.value); renderFilters(); renderSections(); }
+      },
+        el('span', { text: o.label }),
+        o.count !== undefined ? el('span', { class: 'filter-chip-count', text: o.count }) : null
+      );
+      chips.append(btn);
+    });
+    row.append(chips);
+    return row;
+  }
 
-    if (!list.length) {
-      grid.hidden = true;
-      empty.hidden = false;
-      var cat = categoryById(state.category);
-      var hasQuery = state.month !== 'all' || state.season !== 'all' || state.q.trim() !== '';
-      if (total === 0) {
-        $('emptyTitle').textContent = '자료를 정리하고 있어요';
-        $('emptyDesc').textContent = 'LFGC 유아부 예배자료 · 음원 및 영상 폴더를 정리 중입니다. 곧 유아부 예배에 필요한 자료로 다시 채워집니다.';
-        $('emptyAddBtn').hidden = true;
-        return;
+  function renderFilters() {
+    var box = $('contextFilters');
+    box.textContent = '';
+    var tokens = searchTokens();
+    var cat = state.category;
+    var rows = [];
+
+    if (cat === 'worship') {
+      var baseAll = itemsInCategory('worship');
+      var mainAll = baseAll.filter(function (i) { return i.subgroup === 'sermon' || i.subgroup === 'home'; });
+      var base = mainAll.filter(function (i) { return matchQuery(i, tokens); });
+      var yearBase = state.year === 'all' ? base : base.filter(function (i) { return coverYear(i) === state.year; });
+      var monthOpts = [{ value: 'all', label: '전체', count: yearBase.length }];
+      for (var m = 1; m <= 12; m++) {
+        monthOpts.push({ value: String(m), label: m + '월', count: yearBase.filter(function (i) { return (i.month || []).indexOf(m) !== -1; }).length });
       }
-      $('emptyTitle').textContent = hasQuery ? '조건에 맞는 자료가 없어요' : '아직 등록된 자료가 없어요';
-      $('emptyDesc').textContent = hasQuery
-        ? '다른 카테고리·월·절기를 골라 보거나 검색어를 지워 보세요.'
-        : (cat ? '"' + cat.name + '" 자료는 아직 준비 중이에요. ' : '') + '관리자 모드에서 직접 자료를 추가할 수 있어요.';
-      $('emptyAddBtn').hidden = hasQuery;
-      return;
-    }
-    grid.hidden = false;
-    empty.hidden = true;
+      monthOpts.push({ value: 'none', label: '날짜 없음', count: yearBase.filter(function (i) { return !(i.month || []).length; }).length });
+      rows.push(chipRow('월별', monthOpts, state.month, function (v) { state.month = v; }));
 
+      var mBase = base.filter(function (i) { return state.month === 'all' ? true : (state.month === 'none' ? !(i.month || []).length : (i.month || []).indexOf(Number(state.month)) !== -1); });
+      var years = [];
+      baseAll.forEach(function (i) { var y = coverYear(i); if (y && years.indexOf(y) === -1) years.push(y); });
+      years.sort();
+      var yearOpts = [{ value: 'all', label: '전체 연도', count: mBase.length }];
+      years.forEach(function (y) {
+        var yc = mBase.filter(function (i) { return coverYear(i) === y; }).length;
+        if (yc > 0 || state.year === y) yearOpts.push({ value: y, label: y + '년', count: yc });
+      });
+      rows.push(chipRow('연도', yearOpts, state.year, function (v) { state.year = v; }));
+    } else if (cat === 'vbs') {
+      var vAll = itemsInCategory('vbs').filter(function (i) { return matchQuery(i, tokens); });
+      var yFiltered = state.year === 'all' ? vAll : vAll.filter(function (i) { return coverYear(i) === state.year; });
+      var seasonOpts = [{ value: 'all', label: '전체 시즌', count: yFiltered.length }];
+      VBS_SEASONS.forEach(function (s) {
+        seasonOpts.push({ value: s.id, label: s.label, count: yFiltered.filter(function (i) { return i.vbsSeason === s.id; }).length });
+      });
+      rows.push(chipRow('시즌', seasonOpts, state.vbsSeason, function (v) { state.vbsSeason = v; }));
+
+      var sFiltered = state.vbsSeason === 'all' ? vAll : vAll.filter(function (i) { return i.vbsSeason === state.vbsSeason; });
+      var vyears = [];
+      vAll.forEach(function (i) { var y = coverYear(i); if (y && vyears.indexOf(y) === -1) vyears.push(y); });
+      vyears.sort();
+      var vyOpts = [{ value: 'all', label: '전체 연도', count: sFiltered.length }];
+      vyears.forEach(function (y) {
+        var yc = sFiltered.filter(function (i) { return coverYear(i) === y; }).length;
+        if (yc > 0 || state.year === y) vyOpts.push({ value: y, label: y + '년', count: yc });
+      });
+      rows.push(chipRow('연도', vyOpts, state.year, function (v) { state.year = v; }));
+    } else if (cat === 'dance') {
+      var dAll = itemsInCategory('dance').filter(function (i) { return matchQuery(i, tokens); });
+      var dOpts = [{ value: 'all', label: '전체', count: dAll.length }];
+      DANCE_VIEWS.forEach(function (v) {
+        dOpts.push({ value: v.id, label: v.title, count: dAll.filter(function (i) { return i.subgroup === v.id; }).length });
+      });
+      rows.push(chipRow('구분', dOpts, state.danceView, function (v) { state.danceView = v; if (v !== 'recitation') { state.recitationType = 'all'; state.recMonth = 'all'; } }));
+      if (state.danceView === 'recitation') {
+        var rAll = dAll.filter(function (i) { return i.subgroup === 'recitation'; });
+        var typeBase = state.recMonth === 'all' ? rAll : rAll.filter(function (i) { return (i.month || []).indexOf(Number(state.recMonth)) !== -1; });
+        var tOpts = [{ value: 'all', label: '전체', count: typeBase.length }];
+        RECIT_TYPES.forEach(function (t) {
+          tOpts.push({ value: t.id, label: t.label, count: typeBase.filter(function (i) { return i.recitationType === t.id; }).length });
+        });
+        rows.push(chipRow('암송 종류', tOpts, state.recitationType, function (v) { state.recitationType = v; }));
+
+        var typeFiltered = state.recitationType === 'all' ? rAll : rAll.filter(function (i) { return i.recitationType === state.recitationType; });
+        var rmOpts = [{ value: 'all', label: '전체 월', count: typeFiltered.length }];
+        for (var rm = 1; rm <= 12; rm++) {
+          rmOpts.push({ value: String(rm), label: rm + '월', count: typeFiltered.filter(function (i) { return (i.month || []).indexOf(rm) !== -1; }).length });
+        }
+        rows.push(chipRow('암송 월', rmOpts, state.recMonth, function (v) { state.recMonth = v; }));
+      }
+    } else if (cat === 'craft') {
+      var cAll = itemsInCategory('craft').filter(function (i) { return matchQuery(i, tokens); });
+      var cOpts = [{ value: 'all', label: '전체', count: cAll.length }];
+      CRAFT_VIEWS.forEach(function (v) {
+        cOpts.push({ value: v.id, label: v.title, count: cAll.filter(function (i) { return i.subgroup === v.id; }).length });
+      });
+      rows.push(chipRow('구분', cOpts, state.craftView, function (v) { state.craftView = v; }));
+    } else if (cat === 'game') {
+      var gAll = itemsInCategory('game').filter(function (i) { return matchQuery(i, tokens); });
+      var gOpts = [{ value: 'all', label: '전체', count: gAll.length }];
+      GAME_VIEWS.forEach(function (v) {
+        gOpts.push({ value: v.id, label: v.title, count: gAll.filter(function (i) { return gameSubgroup(i) === v.id; }).length });
+      });
+      rows.push(chipRow('구분', gOpts, state.gameView, function (v) { state.gameView = v; }));
+    }
+
+    if (!rows.length) { box.hidden = true; return; }
+    box.hidden = false;
+    rows.forEach(function (r) { box.append(r); });
+  }
+
+  // ---------------------------------------------------------------- sections
+  function sectionHead(title, count, note) {
+    return el('div', { class: 'section-head' },
+      el('div', { class: 'section-head-main' },
+        el('h2', { class: 'section-title', text: title }),
+        el('span', { class: 'section-count', text: count + '건' })
+      ),
+      note ? el('p', { class: 'section-note', text: note }) : null
+    );
+  }
+  function newGrid() { return el('div', { class: 'archive-grid' }); }
+  function appendCards(grid, list) {
     var frag = document.createDocumentFragment();
     list.forEach(function (it, idx) {
       var card = createCard(it);
@@ -446,11 +646,295 @@
     });
     grid.append(frag);
   }
+  function sectionBlock(key, title, count, note, list) {
+    var grid = newGrid();
+    appendCards(grid, list);
+    return el('section', { class: 'archive-section', dataset: { section: key } }, sectionHead(title, count, note), grid);
+  }
+
+  function setResultInfo(extraText) {
+    var rc = $('resultCount');
+    rc.textContent = '';
+    if (extraText) { rc.append(extraText); return; }
+    rc.append(el('b', { text: '' }));
+  }
+
+  function hasActiveFilter() {
+    if (state.q.trim() !== '') return true;
+    if (state.category === 'worship') return state.month !== 'all' || state.year !== 'all';
+    if (state.category === 'vbs') return state.vbsSeason !== 'all' || state.year !== 'all';
+    if (state.category === 'dance') return state.danceView !== 'all';
+    if (state.category === 'craft') return state.craftView !== 'all';
+    if (state.category === 'game') return state.gameView !== 'all';
+    return false;
+  }
+
+  function updateResultRow(shown, parts) {
+    var rc = $('resultCount');
+    rc.textContent = '';
+    if (state.category === 'all') {
+      if (state.q.trim() !== '') rc.append('전체 ', el('b', { text: data.items.length }), '개 중 ', el('b', { text: shown }), '개 자료');
+      else rc.append(el('b', { text: shown }), '개 자료');
+    } else if (parts && parts.length) {
+      rc.append(parts.join(' · '), ' — ', el('b', { text: shown }), '개 자료');
+    } else {
+      rc.append(el('b', { text: shown }), '개 자료');
+    }
+    $('resetFilters').hidden = !hasActiveFilter();
+  }
+
+  function renderSections() {
+    var wrap = $('archiveSections');
+    var empty = $('emptyState');
+    wrap.textContent = '';
+    var total = data.items.length;
+    var toolbar = document.querySelector('.browse .toolbar');
+    if (toolbar) toolbar.hidden = total === 0;
+    var tokens = searchTokens();
+
+    if (total === 0) {
+      wrap.hidden = true;
+      empty.hidden = false;
+      $('emptyTitle').textContent = '자료를 정리하고 있어요';
+      $('emptyDesc').textContent = 'LFGC 유아부 예배자료 폴더를 정리 중입니다. 곧 유아부 예배에 필요한 자료로 다시 채워집니다.';
+      $('emptyAddBtn').hidden = true;
+      updateResultRow(0);
+      return;
+    }
+
+    var shown = 0;
+    var frag = document.createDocumentFragment();
+
+    if (state.category === 'all') {
+      var all = data.items.filter(function (i) { return matchQuery(i, tokens); });
+      all = sortByDateDesc(all);
+      shown = all.length;
+      if (all.length) {
+        var g = newGrid();
+        appendCards(g, all);
+        frag.append(g);
+      }
+    } else if (state.category === 'worship') {
+      shown = renderWorship(frag, tokens);
+    } else if (state.category === 'vbs') {
+      shown = renderVbs(frag, tokens);
+    } else if (state.category === 'drama') {
+      shown = renderDrama(frag, tokens);
+    } else if (state.category === 'dance') {
+      shown = renderDance(frag, tokens);
+    } else if (state.category === 'craft') {
+      shown = renderCraft(frag, tokens);
+    } else if (state.category === 'game') {
+      shown = renderGame(frag, tokens);
+    }
+
+    if (!shown) {
+      wrap.hidden = true;
+      empty.hidden = false;
+      $('emptyTitle').textContent = hasActiveFilter() ? '조건에 맞는 자료가 없어요' : '아직 등록된 자료가 없어요';
+      $('emptyDesc').textContent = hasActiveFilter() ? '다른 카테고리 · 필터를 골라 보거나 검색어를 지워 보세요.' : '관리자 모드에서 직접 자료를 추가할 수 있어요.';
+      $('emptyAddBtn').hidden = hasActiveFilter();
+      updateResultRow(0);
+      return;
+    }
+    wrap.hidden = false;
+    empty.hidden = true;
+    wrap.append(frag);
+    updateResultRow(shown, resultParts());
+  }
+
+  function resultParts() {
+    if (state.category === 'worship') {
+      var p = [];
+      if (state.month === 'none') p.push('날짜 없음');
+      else if (state.month !== 'all') p.push(state.month + '월');
+      if (state.year !== 'all') p.push(state.year + '년');
+      p.push(state.month === 'none' ? '주일 예배 자료' : (state.month === 'all' ? '월별 주일 예배' : '주일 예배 자료'));
+      return p;
+    }
+    if (state.category === 'vbs') {
+      var p2 = ['성경학교 · 성회'];
+      if (state.vbsSeason !== 'all') p2.push(vbsSeasonLabel(state.vbsSeason));
+      if (state.year !== 'all') p2.push(state.year + '년');
+      return p2;
+    }
+    if (state.category === 'dance') {
+      var p3 = ['율동 · 찬양'];
+      if (state.danceView === 'video') p3.push('율동 · 찬양 영상');
+      else if (state.danceView === 'praise') p3.push('찬양 음원');
+      else if (state.danceView === 'recitation') {
+        p3.push('성경 암송');
+        if (state.recitationType !== 'all') p3.push(state.recitationType);
+        if (state.recMonth !== 'all') p3.push(state.recMonth + '월');
+      }
+      return p3;
+    }
+    if (state.category === 'craft') {
+      var p4 = ['공과 · 만들기'];
+      if (state.craftView !== 'all') { var v = CRAFT_VIEWS.filter(function (x) { return x.id === state.craftView; })[0]; if (v) p4.push(v.title); }
+      return p4;
+    }
+    if (state.category === 'game') {
+      var p5 = ['PPT 게임 · 놀이'];
+      if (state.gameView !== 'all') { var gv = GAME_VIEWS.filter(function (x) { return x.id === state.gameView; })[0]; if (gv) p5.push(gv.title); }
+      return p5;
+    }
+    if (state.category === 'drama') return ['연극 · 스킷'];
+    return [];
+  }
+
+  // ---------------------------------------------------------------- category renderers
+  function renderWorship(frag, tokens) {
+    var base = itemsInCategory('worship');
+    var main = base.filter(function (i) { return (i.subgroup === 'sermon' || i.subgroup === 'home') && matchQuery(i, tokens); });
+    var ref = base.filter(function (i) { return i.subgroup === 'reference' && matchQuery(i, tokens); });
+    if (state.year !== 'all') {
+      main = main.filter(function (i) { return coverYear(i) === state.year; });
+      ref = ref.filter(function (i) { return coverYear(i) === state.year; });
+    }
+    if (state.month !== 'all') {
+      main = main.filter(function (i) {
+        if (state.month === 'none') return !(i.month || []).length;
+        return (i.month || []).indexOf(Number(state.month)) !== -1;
+      });
+    }
+    var sermons = sortByDateDesc(main.filter(function (i) { return i.subgroup === 'sermon'; }));
+    var homes = sortByDateDesc(main.filter(function (i) { return i.subgroup === 'home'; }));
+    var shown = sermons.length + homes.length;
+    var ctx = state.month === 'none' ? '날짜 없음' : (state.month !== 'all' ? state.month + '월' : '전체 월');
+    if (sermons.length) frag.append(sectionBlock('worship-sermon', '설교 PPT · 원고', sermons.length, ctx + ' 주일 예배 설교 PPT와 설교 원고', sermons));
+    if (homes.length) frag.append(sectionBlock('worship-home', '가정학습지 · 액티비티북', homes.length, ctx + ' 가정에서 다시 나누는 월간 활동지 · 액티비티북', homes));
+
+    // 2023~2027 학년도 운영 계획 파일 — 접힌 참고 자료 (연간계획표 탭 없음)
+    if (state.month === 'all' && ref.length) {
+      var shownRef = sortByDateDesc(ref).sort(function (a, b) { return coverYear(a).localeCompare(coverYear(b)) || a.title.localeCompare(b.title, 'ko'); });
+      var grid = newGrid();
+      appendCards(grid, shownRef);
+      var det = el('details', { class: 'ref-collapse' },
+        el('summary', {},
+          el('span', { class: 'ref-summary-title', text: '참고 · 학년도 운영 계획 파일 (2023~2027)' }),
+          el('span', { class: 'ref-summary-count', text: shownRef.length + '건' }),
+          el('span', { class: 'ref-summary-hint', text: '펼쳐 보기' })
+        ),
+        el('p', { class: 'ref-note', text: '학년도별 운영 계획 파일입니다. 주일 예배 자료와 함께 필요할 때만 펼쳐 볼 수 있도록 아래에 접어 두었습니다.' }),
+        grid
+      );
+      frag.append(el('section', { class: 'archive-section ref-section', dataset: { section: 'worship-reference' } }, det));
+    }
+    return shown; // 참고 자료는 접힌 상태이므로 결과 개수에서 제외
+  }
+
+  function renderVbs(frag, tokens) {
+    var base = itemsInCategory('vbs').filter(function (i) { return matchQuery(i, tokens); });
+    if (state.vbsSeason !== 'all') base = base.filter(function (i) { return i.vbsSeason === state.vbsSeason; });
+    if (state.year !== 'all') base = base.filter(function (i) { return coverYear(i) === state.year; });
+    var shown = base.length;
+    VBS_ROLES.forEach(function (role) {
+      var list = base.filter(function (i) { return (i.vbsRole || (i.category === 'vbs' ? i.subgroup : '')) === role.id; });
+      list = sortByDateDesc(list);
+      if (list.length) frag.append(sectionBlock('vbs-' + role.id, role.title, list.length, role.note, list));
+    });
+    return shown;
+  }
+
+  function renderDrama(frag, tokens) {
+    var base = itemsInCategory('drama').filter(function (i) { return matchQuery(i, tokens); });
+    var videos = base.filter(function (i) { return i.subgroup === 'video'; });
+    var others = base.filter(function (i) { return i.subgroup !== 'video' && !i.relatedVideoId; });
+    videos = sortByDateDesc(videos).sort(function (a, b) {
+      var da = a.date || '', db = b.date || '';
+      if (da !== db) return da < db ? 1 : -1;
+      return String(a.title).localeCompare(String(b.title), 'ko');
+    });
+    others = sortByAssetGroup(others);
+    var linked = data.items.filter(function (i) { return i.relatedVideoId; }).length;
+    if (videos.length) {
+      frag.append(sectionBlock('drama-video', '연극 · 스킷 영상', videos.length,
+        '영상 카드의 「대본 · 자료 보기」를 누르면 그 영상의 대본 · 배경 PPT · 음원이 바로 아래에 펼쳐집니다. (영상에 연결된 자료 ' + linked + '건)', videos));
+    }
+    if (others.length) {
+      frag.append(sectionBlock('drama-other', '기타 대본 · 배경 PPT · 음원', others.length,
+        '특정 영상에 연결되지 않은 대본 · 배경 PPT · 음원과 연극 관련 자료입니다.', others));
+    }
+    return videos.length + others.length;
+  }
+  function sortByAssetGroup(list) {
+    return list.slice().sort(function (a, b) {
+      var ma = (a.month && a.month.length) ? a.month[0] : 99, mb = (b.month && b.month.length) ? b.month[0] : 99;
+      if (ma !== mb) return ma - mb;
+      if (a.type !== b.type) {
+        var rank = { docx: 0, hwp: 0, hwpx: 0, pdf: 0 };
+        var ra = rank[a.type] !== undefined ? rank[a.type] : 5, rb = rank[b.type] !== undefined ? rank[b.type] : 5;
+        if (ra !== rb) return ra - rb;
+      }
+      return String(a.title).localeCompare(String(b.title), 'ko');
+    });
+  }
+
+  function renderDance(frag, tokens) {
+    var base = itemsInCategory('dance').filter(function (i) { return matchQuery(i, tokens); });
+    var views = state.danceView === 'all' ? ['video', 'praise', 'recitation'] : [state.danceView];
+    var shown = 0;
+    views.forEach(function (v) {
+      var meta = DANCE_VIEWS.filter(function (x) { return x.id === v; })[0] || { title: v, note: '' };
+      if (v === 'video') {
+        var list = sortByDateDesc(base.filter(function (i) { return i.subgroup === 'video'; }));
+        if (list.length) { frag.append(sectionBlock('dance-video', meta.title, list.length, meta.note, list)); shown += list.length; }
+      } else if (v === 'praise') {
+        var list2 = sortByModifiedTitle(base.filter(function (i) { return i.subgroup === 'praise'; }));
+        if (list2.length) { frag.append(sectionBlock('dance-praise', meta.title, list2.length, meta.note, list2)); shown += list2.length; }
+      } else if (v === 'recitation') {
+        var rAll = base.filter(function (i) { return i.subgroup === 'recitation'; });
+        if (state.recMonth !== 'all') rAll = rAll.filter(function (i) { return (i.month || []).indexOf(Number(state.recMonth)) !== -1; });
+        if (state.recitationType !== 'all') rAll = rAll.filter(function (i) { return i.recitationType === state.recitationType; });
+        var types = state.recitationType === 'all' ? ['졸업암송', 'AR', 'MR'] : [state.recitationType];
+        types.forEach(function (t) {
+          var list3 = sortRecitation(rAll.filter(function (i) { return i.recitationType === t; }));
+          if (list3.length) {
+            frag.append(sectionBlock('dance-recitation-' + t, '성경 암송 · ' + t, list3.length, meta.note, list3));
+            shown += list3.length;
+          }
+        });
+      }
+    });
+    return shown;
+  }
+
+  function renderCraft(frag, tokens) {
+    var base = itemsInCategory('craft').filter(function (i) { return matchQuery(i, tokens); });
+    var views = state.craftView === 'all' ? CRAFT_VIEWS : CRAFT_VIEWS.filter(function (x) { return x.id === state.craftView; });
+    var shown = 0;
+    views.forEach(function (v) {
+      var list = sortByModifiedTitle(base.filter(function (i) { return i.subgroup === v.id; }));
+      if (list.length) { frag.append(sectionBlock('craft-' + v.id, v.title, list.length, v.note, list)); shown += list.length; }
+    });
+    return shown;
+  }
+
+  function renderGame(frag, tokens) {
+    var base = itemsInCategory('game').filter(function (i) { return matchQuery(i, tokens); });
+    var views = state.gameView === 'all' ? GAME_VIEWS : GAME_VIEWS.filter(function (x) { return x.id === state.gameView; });
+    var shown = 0;
+    views.forEach(function (v) {
+      var list = sortByModifiedTitle(base.filter(function (i) { return gameSubgroup(i) === v.id; }));
+      if (list.length) { frag.append(sectionBlock('game-' + v.id, v.title, list.length, v.note, list)); shown += list.length; }
+    });
+    return shown;
+  }
+
+  // ---------------------------------------------------------------- card
+  function coverChips(it) {
+    var out = [];
+    if (it.vbsSeason) out.push(vbsSeasonShort(it.vbsSeason));
+    else (it.season || []).filter(function (s) { return s !== 'other'; }).slice(0, 2).forEach(function (s) { out.push(seasonLabel(s)); });
+    if (it.subgroup === 'recitation' && it.recitationType) out.push(it.recitationType);
+    (it.month || []).slice(0, 1).forEach(function (m) { out.push(m + '월'); });
+    return out;
+  }
 
   function coverEl(it, cls) {
     var cat = categoryById(it.category) || { color: 'slate' };
-    // YouTube 영상 — 실제 유튜브 썸네일 + 절제된 재생 아이콘 · 재생시간 칩
-    if (it.linkType === 'youtube' && it.youtubeId) {
+    if (isYoutube(it)) {
       var yt = el('div', { class: (cls || 'card-cover') + ' yt-cover ' + (cat.color || 'slate') });
       yt.append(el('img', {
         class: 'yt-thumb', alt: '', loading: 'lazy', referrerpolicy: 'no-referrer',
@@ -459,29 +943,16 @@
       yt.append(el('span', { class: 'yt-play', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>' }));
       if (it.duration) yt.append(el('span', { class: 'yt-duration', text: it.duration }));
       var ytRight = el('div', { class: 'chips-right' });
-      (it.season || []).slice(0, 2).forEach(function (s) {
-        ytRight.append(el('span', { class: 'chip', text: seasonLabel(s) }));
-      });
-      (it.month || []).slice(0, 1).forEach(function (m) {
-        ytRight.append(el('span', { class: 'chip', text: m + '월' }));
-      });
-      yt.append(el('div', { class: 'cover-tags' },
-        el('span', { class: 'chip type', text: 'YouTube' }),
-        ytRight
-      ));
+      coverChips(it).slice(0, 2).forEach(function (c) { ytRight.append(el('span', { class: 'chip', text: c })); });
+      yt.append(el('div', { class: 'cover-tags' }, el('span', { class: 'chip type', text: 'YouTube' }), ytRight));
       return yt;
     }
     var cover = el('div', { class: (cls || 'card-cover') + ' ' + (cat.color || 'slate') });
-    cover.append(el('div', { class: 'cover-art', html: coverArtFor(it) }));
+    cover.append(el('div', { class: 'cover-art' + (hashFlip(it.id) ? ' flip' : ''), html: coverArtFor(it) }));
     var yr = coverYear(it);
     if (yr) cover.append(el('span', { class: 'cover-year', text: yr }));
     var chipsRight = el('div', { class: 'chips-right' });
-    (it.season || []).slice(0, 2).forEach(function (s) {
-      chipsRight.append(el('span', { class: 'chip', text: seasonLabel(s) }));
-    });
-    (it.month || []).slice(0, 1).forEach(function (m) {
-      chipsRight.append(el('span', { class: 'chip', text: m + '월' }));
-    });
+    coverChips(it).slice(0, 3).forEach(function (c) { chipsRight.append(el('span', { class: 'chip', text: c })); });
     cover.append(el('div', { class: 'cover-tags' },
       el('span', { class: 'chip type', text: TYPE_LABELS[it.type] || (it.type || 'FILE').toUpperCase() }),
       chipsRight
@@ -489,15 +960,45 @@
     return cover;
   }
 
+  function audioEl(it, cls) {
+    return el('audio', { class: cls || 'card-audio', controls: true, preload: 'none', src: audioSrc(it) });
+  }
+
+  function buildAssetList(assets) {
+    var ul = el('ul', { class: 'asset-list' });
+    assets.forEach(function (a) {
+      var li = el('li', { class: 'asset-row', dataset: { id: a.id } });
+      var main = el('div', { class: 'asset-main' });
+      var top = el('div', { class: 'asset-top' });
+      top.append(el('span', { class: 'asset-type', text: TYPE_LABELS[a.type] || (a.type || 'FILE').toUpperCase() }));
+      top.append(el('span', { class: 'asset-name', text: a.title }));
+      main.append(top);
+      if (isAudio(a)) main.append(audioEl(a, 'asset-audio'));
+      li.append(main);
+      var links = el('div', { class: 'asset-links' });
+      if (isAudio(a)) {
+        links.append(el('a', { class: 'asset-open', href: a.url, target: '_blank', rel: 'noopener noreferrer', title: 'OneDrive에서 듣기 · 받기', text: '듣기 · 받기 ↗' }));
+      } else {
+        links.append(el('a', { class: 'asset-open', href: a.url, target: '_blank', rel: 'noopener noreferrer', title: '자료 열기', text: '열기 ↗' }));
+      }
+      li.append(links);
+      li.addEventListener('click', function (ev) {
+        if (ev.target.closest('a,audio,button')) return;
+        openDetail(a.id);
+      });
+      ul.append(li);
+    });
+    return ul;
+  }
+
   function createCard(it) {
     var cat = categoryById(it.category) || { name: it.category, color: 'slate' };
-    var card = el('article', { class: 'card', dataset: { id: it.id } });
+    var card = el('article', { class: 'card card-' + it.category, dataset: { id: it.id } });
     card.addEventListener('click', function (ev) {
-      if (ev.target.closest('a,button')) return;
+      if (ev.target.closest('a,button,audio,video,summary')) return;
       openDetail(it.id);
     });
 
-    // cover graphic preview
     card.append(coverEl(it, 'card-cover'));
 
     var body = el('div', { class: 'card-body' });
@@ -505,7 +1006,7 @@
     if (it.description) body.append(el('p', { class: 'card-desc', text: it.description }));
 
     var meta = el('div', { class: 'card-meta' });
-    if (it.date) meta.append(el('span', { text: formatDate(it.date) }));
+    if (it.date) meta.append(el('span', { text: (isYoutube(it) ? '' : '') + formatDate(it.date) }));
     if (it.fileSize) {
       if (meta.childNodes.length) meta.append(el('span', { class: 'dot-sep' }));
       meta.append(el('span', { text: formatBytes(it.fileSize) }));
@@ -513,21 +1014,31 @@
     if (meta.childNodes.length) body.append(meta);
 
     var tags = el('div', { class: 'card-tags' });
-    (it.tags || []).slice(0, 3).forEach(function (t) { tags.append(el('span', { class: 'tag', text: '#' + t })); });
+    (it.tags || []).filter(function (t) { return t.indexOf('월별 주일 예배') === -1; }).slice(0, 3).forEach(function (t) { tags.append(el('span', { class: 'tag', text: '#' + t })); });
     if (tags.childNodes.length) body.append(tags);
+
+    if (isAudio(it)) body.append(audioEl(it, 'card-audio'));
     card.append(body);
 
-    var foot = el('div', { class: 'card-foot' });
-    if (it.linkType === 'youtube' && it.youtubeId) {
+    var foot = el('div', { class: 'card-foot' + (isAudio(it) ? ' is-audio' : '') });
+    if (isYoutube(it)) {
       foot.append(el('a', {
         class: 'card-link ready yt-link', href: it.url, target: '_blank', rel: 'noopener noreferrer',
-        'aria-label': it.title + ' 유튜브에서 영상 보기 (새 창)',
-        title: '유튜브에서 보기'
+        'aria-label': it.title + ' 유튜브에서 영상 보기 (새 창)', title: '유튜브에서 보기'
       },
         el('span', { class: 'yt-link-play', html: '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></svg>' }),
         '영상 보기',
         el('span', { html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
       ));
+    } else if (isAudio(it)) {
+      foot.append(el('a', {
+        class: 'card-link ready audio-link', href: it.url, target: '_blank', rel: 'noopener noreferrer',
+        'aria-label': it.title + ' OneDrive에서 듣기 · 받기 (새 창)', title: 'OneDrive에서 듣기 · 받기'
+      }, '듣기 · 받기', el('span', { html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })));
+      foot.append(el('a', {
+        class: 'card-link download-link', href: audioSrc(it), target: '_blank', rel: 'noopener noreferrer',
+        'aria-label': it.title + ' 오디오 파일 다운로드', title: '오디오 파일 다운로드 (오디오 파일로 열림)'
+      }, '다운로드 ↓'));
     } else if (it.url) {
       var folderLink = it.linkType === 'folder';
       foot.append(el('a', {
@@ -545,6 +1056,34 @@
       }, '공유 링크 연결 예정'));
     }
     card.append(foot);
+
+    // 드라마 영상 아래에 연결된 대본 · 배경 PPT · 음원 펼침
+    if (isYoutube(it) && it.category === 'drama' && it.subgroup === 'video') {
+      var assets = assetsForVideo(it.id);
+      if (assets.length) {
+        var box = el('div', { class: 'video-assets', hidden: true });
+        box.append(el('p', { class: 'video-assets-title', text: '이 영상의 대본 · 배경 PPT · 음원' }));
+        box.append(buildAssetList(assets));
+        var toggle = el('button', {
+          type: 'button', class: 'asset-toggle', 'aria-expanded': 'false',
+          onclick: function (ev) {
+            ev.stopPropagation();
+            var open = box.hidden;
+            box.hidden = !open;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.classList.toggle('is-open', open);
+            var lab = toggle.querySelector('.asset-toggle-label');
+            if (lab) lab.textContent = open ? '연결 자료 접기' : ('이 영상의 대본 · 자료 ' + assets.length + '건');
+          }
+        },
+          el('span', { class: 'asset-toggle-ico', html: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm6 1v5h5M9 13h6M9 17h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
+          el('span', { class: 'asset-toggle-label', text: '이 영상의 대본 · 자료 ' + assets.length + '건' }),
+          el('span', { class: 'asset-toggle-caret', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+        );
+        card.append(toggle);
+        card.append(box);
+      }
+    }
 
     if (adminUnlocked) {
       var adm = el('div', { class: 'card-admin' },
@@ -567,8 +1106,14 @@
   }
 
   // ---------------------------------------------------------------- 상세 드로어
+  function badgeForCategory(id) {
+    var c = categoryById(id);
+    if (!c) return null;
+    return el('span', { class: 'badge ' + (c.color || 'neutral'), text: c.name });
+  }
+
   function openDetail(id) {
-    var it = data.items.filter(function (i) { return i.id === id; })[0];
+    var it = itemById[id];
     if (!it) return;
     detailId = id;
     var cat = categoryById(it.category) || { name: it.category, color: 'slate' };
@@ -576,8 +1121,8 @@
     body.textContent = '';
 
     // cover · YouTube 영상은 임베드 플레이어
-    var isYoutube = it.linkType === 'youtube' && !!it.youtubeId;
-    if (isYoutube) {
+    var yt = isYoutube(it);
+    if (yt) {
       var embedWrap = el('div', { class: 'yt-embed-wrap' });
       embedWrap.append(el('div', { class: 'yt-embed' },
         el('iframe', {
@@ -596,6 +1141,20 @@
         )
       ));
       body.append(embedWrap);
+
+      // 영상 바로 아래 — 연결된 대본 · 배경 PPT · 음원
+      if (it.category === 'drama' && it.subgroup === 'video') {
+        var assets = assetsForVideo(it.id);
+        if (assets.length) {
+          var assetsWrap = el('section', { class: 'detail-assets', 'aria-label': '이 영상의 대본 · 배경 PPT · 음원' });
+          assetsWrap.append(el('div', { class: 'detail-assets-head' },
+            el('h3', { class: 'detail-assets-title', text: '이 영상의 대본 · 배경 PPT · 음원' }),
+            el('span', { class: 'detail-assets-count', text: assets.length + '건' })
+          ));
+          assetsWrap.append(buildAssetList(assets));
+          body.append(assetsWrap);
+        }
+      }
     } else {
       var dCover = coverEl(it, 'detail-cover');
       body.append(dCover);
@@ -603,25 +1162,53 @@
 
     var content = el('div', { class: 'detail-content' });
     var isFolderLink = it.linkType === 'folder';
-    content.append(el('div', { class: 'detail-badges' },
-      el('span', { class: 'badge ' + (cat.color || 'neutral'), text: cat.name }),
-      el('span', { class: 'badge neutral', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() }),
-      isYoutube
-        ? el('span', { class: 'badge mint', text: '홈페이지에서 바로 재생' })
-        : (it.url ? el('span', { class: 'badge mint', text: isFolderLink ? '공유 폴더에서 보기' : '바로 받기 가능' }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' }))
-    ));
+    var badges = el('div', { class: 'detail-badges' });
+    badges.append(badgeForCategory(it.category));
+    if (it.vbsSeason && it.category !== 'vbs') badges.append(el('span', { class: 'badge indigo', text: '성경학교 · 성회 · ' + vbsSeasonLabel(it.vbsSeason) }));
+    else if (it.category === 'vbs' && it.vbsSeason) badges.append(el('span', { class: 'badge indigo', text: vbsSeasonLabel(it.vbsSeason) }));
+    (it.secondaryCategories || []).forEach(function (c) {
+      if (c === 'vbs') badges.append(el('span', { class: 'badge indigo', text: '성경학교 · 성회' }));
+      else if (c === 'drama') badges.append(el('span', { class: 'badge rose', text: '연극 · 스킷' }));
+      else if (c === 'game') badges.append(el('span', { class: 'badge sky', text: 'PPT 게임 · 놀이' }));
+      else if (c === 'craft') badges.append(el('span', { class: 'badge mint', text: '공과 · 만들기' }));
+    });
+    if (it.subgroup === 'recitation' && it.recitationType) badges.append(el('span', { class: 'badge sun', text: '성경 암송 · ' + it.recitationType }));
+    badges.append(el('span', { class: 'badge neutral', text: TYPE_LABELS[it.type] || (it.type || '파일').toUpperCase() }));
+    badges.append(yt
+      ? el('span', { class: 'badge mint', text: '홈페이지에서 바로 재생' })
+      : (it.url ? el('span', { class: 'badge mint', text: isFolderLink ? '공유 폴더에서 보기' : (isAudio(it) ? '바로 듣기 가능' : '바로 받기 가능') }) : el('span', { class: 'badge neutral', text: '공유 링크 연결 예정' })));
+    content.append(badges);
     content.append(el('h2', { class: 'detail-title', id: 'detailTitle', text: it.title }));
     if (it.description) content.append(el('p', { class: 'detail-desc', text: it.description }));
+
+    // 오디오 — 상세 화면 안에서 바로 재생
+    if (isAudio(it)) {
+      content.append(el('div', { class: 'detail-audio-wrap' },
+        audioEl(it, 'detail-audio'),
+        el('p', { class: 'detail-audio-hint', text: '위 플레이어에서 바로 들을 수 있습니다. 「듣기 · 받기」는 OneDrive 보기 화면, 「다운로드」는 오디오 파일로 엽니다.' })
+      ));
+    }
+
+    // 이 자료가 연결된 연극 영상
+    if (it.relatedVideoId && itemById[it.relatedVideoId]) {
+      var v = itemById[it.relatedVideoId];
+      content.append(el('div', { class: 'related-video' },
+        el('span', { class: 'related-label', text: '이 자료가 연결된 연극 영상' }),
+        el('strong', { class: 'related-title', text: v.title }),
+        el('button', { type: 'button', class: 'btn btn-ink btn-sm', onclick: function () { openDetail(v.id); }, text: '영상과 대본 함께 보기' })
+      ));
+    }
 
     var dl = el('dl', { class: 'detail-meta' });
     function addRow(label, value) {
       if (!value) return;
       dl.append(el('div', { class: 'row' }, el('dt', { text: label }), el('dd', { text: value })));
     }
-    addRow(isYoutube ? '업로드' : '날짜', it.date ? formatDate(it.date) : '');
+    addRow(yt ? '업로드' : '날짜', it.date ? formatDate(it.date) : '');
     addRow('월', (it.month || []).length ? it.month.map(function (m) { return m + '월'; }).join(', ') : '');
+    if (it.vbsSeason) addRow('시즌', vbsSeasonLabel(it.vbsSeason));
     addRow('절기', (it.season || []).length ? it.season.map(seasonLabel).join(', ') : '');
-    if (isYoutube) {
+    if (yt) {
       addRow('영상 길이', it.duration);
       addRow('채널', it.sourceChannel ? ('유튜브 ' + it.sourceChannel) : '런던순복음교회 유튜브');
     }
@@ -639,8 +1226,17 @@
     }
 
     var actions = el('div', { class: 'detail-actions' });
-    if (isYoutube) {
+    if (yt) {
       // 유튜브 영상은 임베드 아래 「유튜브에서 열기」 보조 링크로 안내한다
+    } else if (isAudio(it)) {
+      actions.append(el('a', { class: 'btn btn-ink', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
+        '듣기 · 받기',
+        el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+      ));
+      actions.append(el('a', { class: 'btn btn-hairline', href: audioSrc(it), target: '_blank', rel: 'noopener noreferrer' },
+        '다운로드 ↓',
+        el('span', { html: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 16 16 8M9 8h7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' })
+      ));
     } else if (it.url) {
       actions.append(el('a', { class: 'btn btn-ink', href: it.url, target: '_blank', rel: 'noopener noreferrer' },
         isFolderLink ? '공유 폴더 열기' : '자료 열기',
@@ -651,12 +1247,14 @@
     }
     if (actions.childNodes.length) content.append(actions);
 
-    content.append(el('p', { class: 'detail-note', text: isYoutube
+    content.append(el('p', { class: 'detail-note', text: yt
       ? '이 영상은 런던순복음교회 유튜브 채널(@lfgcmmt)에 공개된 유아부 영상입니다. 교회학교 사역을 위해 자유롭게 보시고 나눌 수 있으며, 비영리 목적 외 재판매는 금합니다.'
       : (it.url
-        ? (isFolderLink
-          ? '이 자료는 런던순복음교회 유아부 OneDrive 공유 폴더 「LFGC 유아부 예배자료」 안에 있습니다. 「공유 폴더 열기」를 누른 뒤 위의 «공유 폴더 안 경로»를 따라가면 바로 보거나 내려받을 수 있어요. 자료는 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
-          : '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.')
+        ? (isAudio(it)
+          ? '이 음원은 런던순복음교회 유아부 OneDrive에 보관된 오디오 파일입니다. 플레이어에서 바로 듣거나 「다운로드」로 저장할 수 있어요. 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
+          : (isFolderLink
+            ? '이 자료는 런던순복음교회 유아부 OneDrive 공유 폴더 「LFGC 유아부 예배자료」 안에 있습니다. 「공유 폴더 열기」를 누른 뒤 위의 «공유 폴더 안 경로»를 따라가면 바로 보거나 내려받을 수 있어요. 자료는 교회학교 사역을 위해 자유롭게 사용할 수 있으며, 비영리 목적 외 재판매는 금합니다.'
+            : '자료는 교회학교 사역을 위해 자유롭게 사용할 수 있습니다. 비영리 목적 외 재판매는 금합니다.'))
         : '아직 OneDrive 공유 링크가 연결되지 않아 바로 내려받을 수 없어요. 공유 링크가 연결되면 이 화면에서 바로 열 수 있습니다. 원본은 런던순복음교회 유아부 OneDrive에 보관되어 있습니다.') }));
 
     if (adminUnlocked) {
@@ -688,7 +1286,7 @@
     if (id === 'detailModal') {
       detailId = null;
       var db = $('detailBody');
-      if (db) db.textContent = ''; // 임베드 플레이어가 남아 소리가 이어지지 않도록 비운다
+      if (db) db.textContent = ''; // 임베드 플레이어 · 오디오가 남아 소리가 이어지지 않도록 비운다
     }
     if (!$$('.modal-backdrop, .drawer-backdrop').some(function (x) { return !x.hidden; })) document.body.style.overflow = '';
     if (lastFocus && typeof lastFocus.focus === 'function') { try { lastFocus.focus(); } catch (e) { /* ignore */ } }
@@ -720,7 +1318,7 @@
     $('adminDataNote').textContent = saved
       ? '이 브라우저 편집본 사용 중 · JSON 내보내기로 반영'
       : '편집 내용은 이 브라우저에 저장 · JSON 내보내기로 반영';
-    renderCards();
+    renderSections();
   }
 
   function openLogin() {
@@ -781,7 +1379,7 @@
     (data.categories || []).forEach(function (c) {
       $('edCategory').append(el('option', { value: c.id, text: c.name }));
     });
-    var defaultCategory = state.category !== 'all' ? state.category : ((data.categories[0] && data.categories[0].id) || 'sermon');
+    var defaultCategory = state.category !== 'all' ? state.category : ((data.categories[0] && data.categories[0].id) || 'worship');
     $('edCategory').value = editing ? (item.category || defaultCategory) : defaultCategory;
     var typeSel = $('edType');
     var t = editing ? (item.type || 'etc') : 'pptx';
@@ -798,11 +1396,11 @@
     for (var m = 1; m <= 12; m++) monthOpts.push({ value: String(m), label: m + '월' });
     var selMonths = editing
       ? (item.month || []).map(String)
-      : (state.month !== 'all' ? [state.month] : []);
+      : (state.month !== 'all' && state.month !== 'none' ? [state.month] : []);
     buildCheckChips('edMonths', monthOpts, selMonths);
 
     var seasonOpts = (data.seasons || []).map(function (s) { return { value: s.id, label: s.label }; });
-    var selSeasons = editing ? (item.season || []) : (state.season !== 'all' ? [state.season] : []);
+    var selSeasons = editing ? (item.season || []) : [];
     buildCheckChips('edSeasons', seasonOpts, selSeasons);
 
     openModal('editorModal');
@@ -825,11 +1423,17 @@
     if (url && !/^https?:\/\/\S+$/i.test(url)) { showEdError('공유 링크는 http:// 또는 https://로 시작하는 주소를 넣어 주세요.'); $('edUrl').focus(); return; }
 
     var id = $('edId').value;
-    var prev = id ? data.items.filter(function (i) { return i.id === id; })[0] : null;
+    var prev = id ? itemById[id] : null;
     var newItem = normalizeItem({
       id: id || ('custom-' + Date.now().toString(36)),
       title: title,
       category: category,
+      subgroup: prev ? prev.subgroup : defaultSubgroup(category),
+      vbsSeason: prev ? prev.vbsSeason : '',
+      vbsRole: prev ? prev.vbsRole : '',
+      secondaryCategories: prev ? prev.secondaryCategories : [],
+      relatedVideoId: prev ? prev.relatedVideoId : '',
+      recitationType: prev ? prev.recitationType : '',
       type: $('edType').value,
       fileName: prev ? prev.fileName : '',
       date: $('edDate').value || '',
@@ -856,6 +1460,7 @@
     } else {
       data.items.push(newItem);
     }
+    rebuildIndex();
     saveLocal();
     closeModal('editorModal');
     renderAll();
@@ -875,6 +1480,7 @@
       okLabel: '삭제',
       onOk: function () {
         data.items = data.items.filter(function (i) { return i.id !== it.id; });
+        rebuildIndex();
         saveLocal();
         renderAll();
         updateAdminUI();
@@ -912,6 +1518,7 @@
         okLabel: '가져오기',
         onOk: function () {
           data = incoming;
+          rebuildIndex();
           saveLocal();
           renderAll();
           updateAdminUI();
@@ -930,6 +1537,7 @@
       onOk: function () {
         try { localStorage.removeItem(LS_DATA); } catch (e) { /* ignore */ }
         data = cloneData(originalData);
+        rebuildIndex();
         renderAll();
         updateAdminUI();
         toast('data/archive-data.json 원본으로 되돌렸어요');
@@ -959,14 +1567,19 @@
   }
 
   // ---------------------------------------------------------------- quick actions
+  function resetFilterState() {
+    state.month = 'all'; state.year = 'all'; state.vbsSeason = 'all'; state.danceView = 'all';
+    state.recitationType = 'all'; state.recMonth = 'all'; state.craftView = 'all'; state.gameView = 'all';
+    state.q = '';
+    var si = $('searchInput');
+    if (si) si.value = '';
+  }
   function applyPreset(preset) {
-    state = Object.assign({ category: 'all', month: 'all', season: 'all', q: '' }, preset);
-    $('searchInput').value = '';
-    $('monthSelect').value = 'all';
-    $('seasonSelect').value = 'all';
-    renderFilters();
-    renderCategories();
-    renderCards();
+    resetFilterState();
+    state.category = preset.category || 'all';
+    if (preset.month !== undefined) state.month = preset.month;
+    if (preset.vbsSeason !== undefined) state.vbsSeason = preset.vbsSeason;
+    renderAllTabsAndContent();
     var b = $('browse');
     if (b && b.scrollIntoView) b.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
@@ -986,8 +1599,9 @@
       if (input.scrollIntoView) input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       setTimeout(function () { input.focus(); }, 250);
     });
-    $('heroSermonBtn').addEventListener('click', function () { applyPreset({ category: 'sermon', season: 'christmas' }); });
-    $('heroPlanBtn').addEventListener('click', function () { applyPreset({ category: 'plan' }); });
+    $('heroSermonBtn').addEventListener('click', function () { applyPreset({ category: 'worship', month: '12' }); });
+    var heroVbsBtn = $('heroVbsBtn');
+    if (heroVbsBtn) heroVbsBtn.addEventListener('click', function () { applyPreset({ category: 'vbs' }); });
 
     $('loginForm').addEventListener('submit', function (ev) { ev.preventDefault(); tryUnlock($('loginPassword').value); });
     $('loginCancel').addEventListener('click', function () { pendingAfterLogin = null; closeModal('loginModal'); });
@@ -1044,16 +1658,11 @@
     $('searchInput').addEventListener('input', function (ev) {
       var v = ev.target.value;
       clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () { state.q = v; renderCards(); }, 120);
+      searchTimer = setTimeout(function () { state.q = v; renderFilters(); renderSections(); }, 120);
     });
-    $('monthSelect').addEventListener('change', function (ev) { state.month = ev.target.value; renderCards(); });
-    $('seasonSelect').addEventListener('change', function (ev) { state.season = ev.target.value; renderCards(); });
     $('resetFilters').addEventListener('click', function () {
-      state = { category: 'all', month: 'all', season: 'all', q: '' };
-      $('searchInput').value = '';
-      $('monthSelect').value = 'all';
-      $('seasonSelect').value = 'all';
-      renderCategories(); renderFilters(); renderCards();
+      resetFilterState();
+      renderCategories(); renderFilters(); renderSections();
     });
   }
 
@@ -1064,7 +1673,7 @@
       await loadData();
     } catch (e) {
       var empty = $('emptyState');
-      $('archiveGrid').hidden = true;
+      $('archiveSections').hidden = true;
       empty.hidden = false;
       $('emptyTitle').textContent = '자료를 불러오지 못했어요';
       $('emptyDesc').textContent = 'data/archive-data.json 파일을 읽지 못했습니다. 잠시 후 새로고침해 주세요. (' + (e && e.message ? e.message : e) + ')';
@@ -1092,6 +1701,8 @@
   window.__lfgcArchive = {
     sha256Hex: sha256Hex,
     getData: function () { return data; },
-    getState: function () { return state; }
+    getState: function () { return state; },
+    itemsInCategory: itemsInCategory,
+    audioSrc: audioSrc
   };
 })();
