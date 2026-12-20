@@ -5,7 +5,7 @@
     "shortTitle": "LFGC 유아부 아카이브",
     "description": "유럽의 작은 한인교회 교회학교(유아부 등)에 주일 예배 설교 PPT · 원고와 가정학습지, 성경학교 · 성회, 연극 · 스킷, 율동 · 찬양 · 성경 암송, 공과 · 만들기, PPT 게임 · 놀이를 무료로 나누는 공개 자료실입니다.",
     "updatedAt": "2026-12-20",
-    "source": "OneDrive 공유 폴더 「LFGC 유아부 예배자료」(lfgctoddlers@gmail.com, 익명 보기 링크) read-only 목록, YouTube 채널 @lfgcmmt 공개 영상에서 생성 — 2026-12-20 6개 메뉴 개편"
+    "source": "OneDrive 공유 폴더 「LFGC 유아부 예배자료」(lfgctoddlers@gmail.com, 익명 보기 링크) read-only 목록, YouTube 채널 @lfgcmmt 공개 영상에서 생성 — 2026-12-20 6개 메뉴 개편 · 홍보영상 제외"
   },
   "categories": [
     {
@@ -15371,37 +15371,6 @@
       "linkType": "file",
       "shareStatus": "shared",
       "subgroup": "praise"
-    },
-    {
-      "id": "dance-2025-0d6af13c",
-      "title": "유아부 2025여름성경학교 홍보영상",
-      "category": "vbs",
-      "type": "mp4",
-      "fileName": "유아부 2025여름성경학교 홍보영상.mp4",
-      "date": "",
-      "month": [],
-      "season": [
-        "summer-camp"
-      ],
-      "tags": [
-        "율동 · 찬양",
-        "MP4",
-        "2025",
-        "여름 성경학교",
-        "성경학교 · 성회",
-        "여름 · 여름성경학교"
-      ],
-      "description": "성경학교 · 성회 · 여름 · 여름성경학교 — 유아부 2025여름성경학교 홍보영상",
-      "onedrivePath": "/LFGC 유아부 예배자료/LFGC 유아부 여름성경학교/2025/유아부 2025여름성경학교 홍보영상.mp4",
-      "folderPath": "LFGC 유아부 여름성경학교/2025/유아부 2025여름성경학교 홍보영상.mp4",
-      "fileSize": 96314201,
-      "modifiedAt": "2025-05-24T17:27:36Z",
-      "url": "https://1drv.ms/v/c/6ac6259ca4350e34/IQCEdv843wlERJX_jvTOE8oVAShxcrzd5qyzLk-J5ldc76I",
-      "linkType": "file",
-      "shareStatus": "shared",
-      "vbsSeason": "summer",
-      "subgroup": "media",
-      "vbsRole": "media"
     },
     {
       "id": "dance-x-47b3eee9",
