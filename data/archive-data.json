@@ -5,7 +5,7 @@
     "shortTitle": "LFGC 유아부 아카이브",
     "description": "유럽의 작은 한인교회 교회학교(유아부 등)에 주일 예배 설교 PPT · 원고와 가정학습지, 성경학교 · 성회, 연극 · 스킷, 율동 · 찬양 · 성경 암송, 공과 · 만들기, PPT 게임 · 놀이를 무료로 나누는 공개 자료실입니다.",
     "updatedAt": "2026-12-20",
-    "source": "OneDrive 공유 폴더 「LFGC 유아부 예배자료」(lfgctoddlers@gmail.com, 익명 보기 링크) read-only 목록, YouTube 채널 @lfgcmmt 공개 영상에서 생성 — 2026-12-20 6개 메뉴 개편 · 홍보영상 제외"
+    "source": "OneDrive 공유 폴더 「LFGC 유아부 예배자료」(lfgctoddlers@gmail.com, 익명 보기 링크) read-only 목록, YouTube 채널 @lfgcmmt 공개 영상에서 생성 — 2026-12-20 6개 메뉴 개편 · 홍보영상·연습영상 제외"
   },
   "categories": [
     {
@@ -18312,32 +18312,6 @@
       "shareStatus": "shared",
       "subgroup": "asset",
       "relatedVideoId": "drama-yt-VCa3byfoObE"
-    },
-    {
-      "id": "drama-x-82c79dc8",
-      "title": "아담과 하와 연습",
-      "category": "drama",
-      "type": "mp4",
-      "fileName": "아담과 하와 연습.mp4",
-      "date": "",
-      "month": [
-        1
-      ],
-      "season": [],
-      "tags": [
-        "MP4",
-        "연극 · 스킷"
-      ],
-      "description": "연극 · 스킷 대본·배경 PPT·음원 — 아담과 하와 연습",
-      "onedrivePath": "/LFGC 유아부 예배자료/유아부 컨텐츠/연극예배(퍼펫쇼)/1월 아담과 하와/아담과 하와 연습.mp4",
-      "folderPath": "유아부 컨텐츠/연극예배(퍼펫쇼)/1월 아담과 하와/아담과 하와 연습.mp4",
-      "fileSize": 147797602,
-      "modifiedAt": "2025-01-25T23:04:09Z",
-      "url": "https://1drv.ms/v/c/6ac6259ca4350e34/IQA0DjWknCXGIIBqSz0AAAAAAeB9v-9N4eZW2s5ueb_1usE",
-      "linkType": "file",
-      "shareStatus": "shared",
-      "subgroup": "asset",
-      "relatedVideoId": "drama-yt-zjcgh2i2kO8"
     },
     {
       "id": "drama-2026-6985e477",
